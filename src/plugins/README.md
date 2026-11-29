@@ -57,7 +57,8 @@ a real post are split into rows, so a change to the layout algorithm shows up.
 
 - plugins and their options: `astro.config.ts`
 - CSS and the color variables: `src/styles/global.css`
-- client scripts: `src/pages/post/[...path].astro`
+- client scripts: `src/layouts/Post.astro`
+- options per language (a translated post): `perLang` in `src/lib/per-lang.ts`, labels in `src/lib/i18n.ts`
 
 Directive plugins need `remark-directive` before them and `directive-fallback`
 after them. `code-block` goes after `mermaid`, which takes its code blocks first, and

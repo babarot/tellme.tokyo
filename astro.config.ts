@@ -16,6 +16,9 @@ import remarkDirectiveFallback from './src/plugins/directive-fallback/remark';
 import remarkHeadingLevels from './src/plugins/heading-levels/remark';
 import remarkLinkPreview from './src/plugins/link-preview/remark';
 import rehypeFigureCaption from './src/plugins/figure-caption/rehype';
+import rehypeFootnoteLabels from './src/plugins/footnote-labels/rehype';
+import { markdown as labels } from './src/lib/i18n';
+import { perLang } from './src/lib/per-lang';
 import bodyFont from './src/fonts/integration';
 
 export default defineConfig({
@@ -27,22 +30,29 @@ export default defineConfig({
     processor: unified({
       // Plugins live in src/plugins/ (see the README there). The directive ones
       // need remark-directive first and directive-fallback after them.
+      // perLang: options per the post's language (a translation, index.en.mdx,
+      // is in English; src/lib/i18n.ts).
       remarkPlugins: [
         remarkDirective,
         [remarkGallery, { rowHeight: 150, gap: 5 }],
-        [remarkCarousel, { interval: 7000, ratio: '16/9', indicator: 'dot' }],
+        perLang(remarkCarousel, {
+          ja: { interval: 7000, ratio: '16/9', indicator: 'dot', labels: labels.ja.carousel },
+          en: { interval: 7000, ratio: '16/9', indicator: 'dot', labels: labels.en.carousel },
+        }),
         remarkImg,
         remarkEmbed,
         [remarkGitHubCode, { cacheFile: '.cache/github-code.json' }],
-        [remarkRevision, { labels: { addendum: '{date} 追記', latest: '最新の文章', previous: '前の文章', tabs: '版' } }],
+        perLang(remarkRevision, { ja: { labels: labels.ja.revision }, en: { labels: labels.en.revision } }),
         remarkDirectiveFallback,
         remarkHeadingLevels,
         remarkMermaid,
         remarkCodeBlock,
         [remarkLinkPreview, { cacheFile: '.cache/link-previews.json', imageDir: 'public/link-previews', imageBase: '/link-previews/' }],
       ],
-      rehypePlugins: [rehypeFigureCaption],
-      remarkRehype: { footnoteLabel: '脚注', footnoteBackLabel: '本文に戻る' },
+      // remarkRehype's labels are the Japanese ones; rehypeFootnoteLabels
+      // gives the other languages theirs
+      rehypePlugins: [rehypeFigureCaption, perLang(rehypeFootnoteLabels, { en: labels.en.footnotes })],
+      remarkRehype: { footnoteLabel: labels.ja.footnotes.label, footnoteBackLabel: labels.ja.footnotes.backLabel },
       smartypants: false,
     }),
     shikiConfig: {

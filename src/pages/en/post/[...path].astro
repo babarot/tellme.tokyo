@@ -1,0 +1,32 @@
+---
+// The English translation of a post (src/lib/i18n.ts): /en/post/2025/01/29/gomi/
+import PostPage from '../../../layouts/Post.astro';
+import { getTranslations, postPath, translationPath, langOf, type Post, type Translation } from '../../../lib/posts';
+import { excerpt } from '../../../lib/excerpt';
+import { ogImagePath } from '../../../og/render';
+
+export async function getStaticPaths() {
+  const translations = (await getTranslations()).filter(({ translation }) => langOf(translation) === 'en');
+  return translations.map(({ post, translation }) => ({
+    params: { path: postPath(post).replace(/^\/post\/|\/$/g, '') },
+    props: { post, translation },
+  }));
+}
+
+const { post, translation } = Astro.props as { post: Post; translation: Translation };
+const path = translationPath(post, 'en');
+---
+
+<PostPage
+  entry={translation}
+  {post}
+  lang="en"
+  title={translation.data.title}
+  description={translation.data.description || excerpt(translation.body ?? '')}
+  image={ogImagePath(path)}
+  versions={[
+    { lang: 'ja', href: postPath(post) },
+    { lang: 'en', href: path },
+  ]}
+  linked={translation.data.langSwitch ? ['ja'] : []}
+/>

@@ -35,4 +35,26 @@ const post = defineCollection({
   }),
 });
 
-export const collections = { post };
+// Translations of a post, next to it: content/post/<year>/<slug>/index.<lang>.mdx.
+// The date, slug and tags are the post's; a translation has only its own
+// title and description, and is shown in the states the post is (draft and
+// hidden of its own as well).
+const translation = defineCollection({
+  loader: glob({
+    pattern: ['content/post/**/index.*.{md,mdx}'],
+    base: '.',
+    // "content/post/2025/gomi/index.en.mdx" -> "2025/gomi/en"
+    generateId: ({ entry }) => entry.replace(/^content\/post\//, '').replace(/\/index\.([a-z]{2})\.mdx?$/, '/$1'),
+  }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional().default(''),
+    draft: z.boolean().optional().default(false),
+    hidden: z.boolean().optional().default(false),
+    // the links between the post and this translation under their titles
+    // (both ways); hreflang stays either way
+    langSwitch: z.boolean().optional().default(true),
+  }),
+});
+
+export const collections = { post, translation };
