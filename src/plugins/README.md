@@ -20,6 +20,7 @@ another Astro (or any unified) project as is.
 | `link-preview` | a paragraph that is only a URL becomes a card with the page's title, description, image and icon (cached; the image is saved once as a WebP in `imageDir` and served from the site; failed fetches are retried after 30 days; `pnpm prune:link-previews` drops entries and images no post uses) | remark, urls, parse, fetch, image, cache, html, style |
 | `heading-levels` | keeps the post title the only h1 without rewriting the source | remark |
 | `figure-caption` | `![alt](src "caption")` alone in a paragraph (or wrapped in a link) becomes a figure with a caption | rehype |
+| `footnote-labels` | renames the footnote section's heading and the back links' accessible name, for files that need other labels than remark-rehype's (a post in another language) | rehype |
 | `directive-fallback` | turns directives nothing handled back into their text (`ratio:16` stays as written) | remark |
 | `shared` | helpers shared by the plugins: directives, swipe, tests | |
 
@@ -56,7 +57,8 @@ a real post are split into rows, so a change to the layout algorithm shows up.
 
 - plugins and their options: `astro.config.ts`
 - CSS and the color variables: `src/styles/global.css`
-- client scripts: `src/pages/post/[...path].astro`
+- client scripts: `src/layouts/Post.astro`
+- options per language (a translated post): `perLang` in `src/lib/per-lang.ts`, labels in `src/lib/i18n.ts`
 
 Directive plugins need `remark-directive` before them and `directive-fallback`
 after them. `code-block` goes after `mermaid`, which takes its code blocks first, and
@@ -66,7 +68,9 @@ after `github-code`, whose code blocks get its copy button too.
 
 ```ts
 [remarkGallery, { rowHeight: 150, gap: 5, thumbnailWidths: [300, 600, 900, 1200] }]
-[remarkCarousel, { interval: 7000, autoplay: true, ratio: '16/9', indicator: 'dot' }]
+[remarkCarousel, { interval: 7000, autoplay: true, ratio: '16/9', indicator: 'dot', labels: { prev: 'Previous photo', next: 'Next photo', slide: 'Photo {n}' } }]
+[rehypeFootnoteLabels, { label: 'Footnotes', backLabel: 'Back to content' }]
+initLightbox(document, { prev: 'Previous photo', next: 'Next photo', close: 'Close' })
 [remarkGitHubCode, { cacheFile: '.cache/github-code.json' }]
 [remarkLinkPreview, { cacheFile: '.cache/link-previews.json', imageDir: 'public/link-previews', imageBase: '/link-previews/', retryAfterDays: 30 }]
 [remarkRevision, { labels: { addendum: 'Added {date}', latest: 'Latest', previous: 'Previous', tabs: 'Versions' } }]

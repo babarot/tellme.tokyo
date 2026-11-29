@@ -33,6 +33,7 @@ Posts are written in Japanese. The author may ask for a post to be reworded in t
 - Headings: the title is the h1. A post may start its headings at `#` (then `#` is a chapter and `##` a section, all rendered one level lower) or at `##`.
 - Directives in use: `gallery`, `carousel`, `img`, `addendum`, `revisions`/`version`, `github`, `tweet`, `youtube`, `spotify`, `slideshare`; their options are in `src/plugins/<name>/`. Do not invent others: unknown `foo:bar` text is shown as written. Anything else can be raw HTML.
 - Figures are `<post>/figures/<name>.part.html`, embedded in an `.mdx` post with `<Partial name="<name>" />`.
+- A post may have an English translation next to it, `index.en.mdx` (title, description, draft, hidden, and `langSwitch: false` to drop the links between the two under their titles), served at `/en/post/<date>/<slug>/` and linked both ways with `hreflang`. It exists for readers sent from outside (gomi.dev links the gomi post), so only posts with a reason get one; there is no English index or feed. A translation follows its post faithfully, and is updated when the post gets an addendum or revision. UI text per language: `src/lib/i18n.ts`.
 
 ## Not obvious from the code
 

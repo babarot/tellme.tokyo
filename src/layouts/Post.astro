@@ -1,0 +1,118 @@
+---
+// A post page: a post (src/pages/post/) or a translation of one
+// (src/pages/en/post/), in the language it is written in.
+import { render } from 'astro:content';
+import Base from './Base.astro';
+import Partial from '../components/Partial.astro';
+import { buildToc, tocHtml } from '../plugins/toc/toc';
+import { formatDate, stateOf, type Post, type Translation } from '../lib/posts';
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  /** what is rendered: the post, or its translation */
+  entry: Post | Translation;
+  /** the post itself, for its date and options */
+  post: Post;
+  lang: Lang;
+  title: string;
+  description: string;
+  image: string;
+  /** every language the post is in, this page's included (hreflang) */
+  versions: { lang: Lang; href: string }[];
+  /** the languages linked from under the title (a translation's langSwitch) */
+  linked?: Lang[];
+}
+
+const { entry, post, lang, title, description, image, versions, linked = [] } = Astro.props;
+const t = ui[lang];
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+// Left out of the table of contents: "footnote-label", the hidden heading
+// remark-rehype puts before footnotes, and the headings of past versions
+// (src/plugins/revision/)
+const hidden = new Set<string>(['footnote-label', ...(remarkPluginFrontmatter.revisionHiddenHeadings ?? [])]);
+const toc = post.data.toc ? tocHtml(buildToc(headings.filter((h) => !hidden.has(h.slug)))) : '';
+// the newest update the page has (src/plugins/revision/), when later than its date
+const updated: string | undefined =
+  remarkPluginFrontmatter.updated > formatDate(post.data.date) ? remarkPluginFrontmatter.updated : undefined;
+// "content/post/2026/foo/index.mdx" -> "content/post/2026/foo", for <Partial>
+Astro.locals.postDir = entry.filePath!.replace(/\/[^/]+$/, '');
+// the other languages, linked from under the title
+const others = versions.filter((v) => v.lang !== lang && linked.includes(v.lang));
+const state = stateOf(entry) !== 'published' ? stateOf(entry) : stateOf(post);
+---
+
+<Base {title} {description} {lang} alternates={versions} published={post.data.date} modified={updated} {image}>
+  <!--
+    The table of contents sits in the empty space right of the content column
+    (absolutely positioned, so the column does not move) and follows the
+    scroll. Below xl there is no room for it; it sits at the top of the post
+    instead, as a numbered list, always open.
+  -->
+  <article class="relative">
+    {
+      toc && (
+        <aside class="absolute top-0 left-full ml-12 hidden h-full w-56 xl:block">
+          <nav class="toc sticky top-16" aria-label={t.toc}>
+            <p class="toc-label">{t.toc}</p>
+            <Fragment set:html={toc} />
+          </nav>
+        </aside>
+      )
+    }
+    <header class="mb-10">
+      <h1 class="text-xl leading-snug font-semibold text-heading md:text-2xl">
+        {title}
+      </h1>
+      <p class="mt-2 text-sm text-subtle tabular-nums">
+        <time datetime={post.data.date} class="font-mono">{formatDate(post.data.date)}</time>
+        {
+          updated && (
+            <span class="ml-2">
+              (<time datetime={updated} class="font-mono">{updated}</time> {t.updated})
+            </span>
+          )
+        }
+        {state !== 'published' && <span class:list={['ml-2 text-[10px] font-semibold tracking-wider uppercase', state === 'hidden' ? 'text-hidden' : 'text-draft']}>{state}</span>}
+        {
+          others.map((v) => (
+            <a href={v.href} hreflang={v.lang} lang={v.lang} class="ml-3 underline underline-offset-2 transition-opacity hover:opacity-60">
+              {ui[v.lang].name}
+              {v.lang === 'ja' && t.original && <span lang={lang}> {t.original}</span>}
+            </a>
+          ))
+        }
+      </p>
+    </header>
+    {
+      toc && (
+        <nav class="toc toc-chapters xl:hidden" aria-label={t.toc}>
+          <p class="toc-label">{t.toc}</p>
+          <Fragment set:html={toc} />
+        </nav>
+      )
+    }
+    <div class="article">
+      <Content components={{ Partial }} />
+    </div>
+  </article>
+</Base>
+
+<script>
+  import { initGalleries } from '../plugins/gallery/client';
+  import { initCarousels } from '../plugins/carousel/client';
+  import { initLightbox } from '../plugins/lightbox/client';
+  import { initToc } from '../plugins/toc/client';
+  import { initTweets } from '../plugins/embed/client';
+  import { initMermaid } from '../plugins/mermaid/client';
+  import { initCodeBlocks } from '../plugins/code-block/client';
+  import { ui } from '../lib/i18n';
+  // the page's language, set by Base from the Lang it was given
+  const t = document.documentElement.lang === 'en' ? ui.en : ui.ja;
+  initGalleries();
+  initCarousels();
+  initLightbox(document, t.lightbox);
+  initToc();
+  initTweets();
+  initMermaid();
+  initCodeBlocks(document, { label: t.copy, copiedLabel: t.copied });
+</script>

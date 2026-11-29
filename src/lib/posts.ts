@@ -1,7 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { excerpt } from './excerpt';
+import type { Lang } from './i18n';
 
 export type Post = CollectionEntry<'post'>;
+export type Translation = CollectionEntry<'translation'>;
 
 export const STATES = ['published', 'draft', 'hidden'] as const;
 export type State = (typeof STATES)[number];
@@ -32,7 +34,7 @@ export const shown = shownStates();
 export const unpublishedShown = [...shown].some((s) => s !== 'published');
 
 // hidden wins over draft, as it is never built
-export function stateOf(post: Post): State {
+export function stateOf(post: Post | Translation): State {
   return post.data.hidden ? 'hidden' : post.data.draft ? 'draft' : 'published';
 }
 
@@ -60,4 +62,29 @@ export function formatDate(date: string): string {
 // opening of the post.
 export function postDescription(post: Post): string {
   return post.data.description || excerpt(post.body ?? '');
+}
+
+// "2025/gomi/en" -> "en"
+export function langOf(translation: Translation): Lang {
+  return translation.id.split('/').pop() as Lang;
+}
+
+// The translations that are built, each with its post: one whose post is not
+// built is not built either
+export async function getTranslations(): Promise<{ post: Post; translation: Translation }[]> {
+  const posts = new Map((await getPosts()).map((p) => [p.id, p]));
+  const translations = await getCollection('translation', (t) => shown.has(stateOf(t)));
+  return translations.flatMap((translation) => {
+    const post = posts.get(translation.id.replace(/\/[^/]+$/, ''));
+    return post ? [{ post, translation }] : [];
+  });
+}
+
+export async function translationsOf(post: Post): Promise<Translation[]> {
+  return (await getTranslations()).filter((t) => t.post.id === post.id).map((t) => t.translation);
+}
+
+// "/en/post/2025/01/29/gomi/"
+export function translationPath(post: Post, lang: Lang): string {
+  return `/${lang}${postPath(post)}`;
 }

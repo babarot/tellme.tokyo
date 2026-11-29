@@ -8,7 +8,11 @@
 import { swipeDirection } from '../shared/swipe';
 import { createViewer, type Photo } from './viewer';
 
-export function initLightbox(root: ParentNode = document) {
+// accessible names of the buttons, Japanese by default
+export type LightboxLabels = { prev?: string; next?: string; close?: string };
+
+export function initLightbox(root: ParentNode = document, given: LightboxLabels = {}) {
+  const labels = { prev: '前の写真', next: '次の写真', close: '閉じる', ...given };
   let dialog: HTMLDialogElement | undefined;
   let viewer: ReturnType<typeof createViewer> | undefined;
 
@@ -17,9 +21,9 @@ export function initLightbox(root: ParentNode = document) {
     d.className = 'lightbox';
     d.innerHTML = `
       <img class="lightbox-image" alt="" />
-      <button type="button" class="lightbox-prev" aria-label="前の写真">${icon('15 18 9 12 15 6')}</button>
-      <button type="button" class="lightbox-next" aria-label="次の写真">${icon('9 18 15 12 9 6')}</button>
-      <button type="button" class="lightbox-close" aria-label="閉じる">${icon('18 6 6 18', '6 6 18 18')}</button>
+      <button type="button" class="lightbox-prev" aria-label="${labels.prev}">${icon('15 18 9 12 15 6')}</button>
+      <button type="button" class="lightbox-next" aria-label="${labels.next}">${icon('9 18 15 12 9 6')}</button>
+      <button type="button" class="lightbox-close" aria-label="${labels.close}">${icon('18 6 6 18', '6 6 18 18')}</button>
       <p class="lightbox-counter"></p>`;
     document.body.append(d);
 

@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import me from '../assets/me.jpg';
 import { config } from '../config';
 import { unpublishedShown } from '../lib/posts';
+import { ui, type Lang } from '../lib/i18n';
 import { family, fontUrl } from '../fonts/subset';
 import Logo from '../icons/logo.svg';
 import LogoDark from '../icons/logo-dark.svg';
@@ -20,9 +21,14 @@ interface Props {
   modified?: string;
   /** path of the page's Open Graph image (src/lib/og.ts); the site's by default */
   image?: string;
+  /** the page's language; Japanese by default */
+  lang?: Lang;
+  /** the page in every language it is in, itself included (hreflang) */
+  alternates?: { lang: Lang; href: string }[];
 }
 
-const { title, description = 'babarot のブログ', published, modified, image = '/og.png' } = Astro.props;
+const { title, lang = 'ja', alternates = [], published, modified, image = '/og.png' } = Astro.props;
+const description = Astro.props.description ?? ui[lang].description;
 const siteName = 'tellme.tokyo';
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -39,7 +45,7 @@ const links = [
 ---
 
 <!doctype html>
-<html lang="ja" data-theme={config.theme} data-theme-switch={unpublishedShown ? '' : undefined}>
+<html lang={lang} data-theme={config.theme} data-theme-switch={unpublishedShown ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,12 +100,15 @@ const links = [
       unpublishedShown && <meta name="robots" content="noindex" />
     }
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site).href} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alternates.find((a) => a.lang === 'ja')!.href, Astro.site).href} />}
     <meta property="og:site_name" content={siteName} />
     <meta property="og:type" content={published ? 'article' : 'website'} />
     <meta property="og:title" content={title ?? siteName} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale" content={ui[lang].ogLocale} />
+    {alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={ui[a.lang].ogLocale} />)}
     {published && <meta property="article:published_time" content={published} />}
     {modified && <meta property="article:modified_time" content={modified} />}
     <meta property="og:image" content={imageUrl} />
