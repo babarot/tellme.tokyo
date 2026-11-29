@@ -1,48 +1,48 @@
 ---
-title: "I updated gomi, a tool of mine"
+title: "Rewriting gomi's UI with Bubble Tea"
 description: ""
 draft: false
 hidden: false
 langSwitch: false
 ---
 
-A long time ago, I made a CLI command called [gomi](https://github.com/babarot/gomi) that brings the idea of a trash can to the terminal. Over a weekend, for the first time in a while, I rewrote its UI. The core of it, moving files to the trash and restoring them, has not changed.
+Years ago I wrote [gomi](https://github.com/babarot/gomi), a CLI that brings the trash can to the terminal. I recently spent a weekend rewriting its UI. What it does hasn't changed: files still go to the trash and come back out of it.
 
-Until now, the UI was built with [promptui](https://github.com/manifoldco/promptui). A few things bothered me, though: Ctrl+W (delete a word) did not work, interrupting with Ctrl+C broke the UI, and development had been stalled for a while in the first place. Around then I came across a UI library called [bubbletea](https://github.com/charmbracelet/bubbletea) (Bubble Tea)[^tea]. It looked like it would take some work, but I wanted to try it more than I minded the effort, so [I decided to switch to it](https://github.com/babarot/gomi/pull/44).
+The old UI was built on [promptui](https://github.com/manifoldco/promptui), which had a few rough edges: Ctrl+W didn't delete a word, Ctrl+C left the screen in a mess, and the project had stopped moving. Then I came across [Bubble Tea](https://github.com/charmbracelet/bubbletea)[^tea]. Switching looked like real work, but I wanted to try it badly enough that [I went ahead](https://github.com/babarot/gomi/pull/44).
 
-Bubble Tea is designed around the Elm Architecture (TEA: The Elm Architecture). It is a frontend design pattern that brings ideas from functional programming into building simple, manageable UIs, and it originally comes from a language called Elm. It seems to have influenced the design of React and Redux as well.
+Bubble Tea is built on the Elm Architecture (TEA). It's a frontend pattern that borrows ideas from functional programming to keep UIs simple and easy to manage. It started out in the Elm language, and it seems to have shaped React and Redux as well.
 
-## What is the Elm Architecture
+## The Elm Architecture
 
-The Elm Architecture is mainly made up of the following three parts.
+The Elm Architecture comes down to three parts.
 
-| Part   | Role                                                  |
-|--------|-------------------------------------------------------|
-| Model  | Holds the state of the app                            |
-| Update | Takes UI actions and Messages, and updates the Model  |
-| View   | Draws the UI from the Model                           |
+| Part   | What it does                                        |
+|--------|-----------------------------------------------------|
+| Model  | Holds the app's state                               |
+| Update | Takes UI events and Messages, and updates the Model |
+| View   | Draws the UI from the Model                         |
 
-In Elm, View returns HTML; in Bubble Tea, it returns a string. As the implementer, you only write Update (the processing) and View (the look) around the Model (the state), and leave the flow of data to the Runtime. When View is done, the Runtime renders it and the next cycle runs.
+In Elm, View returns HTML; in Bubble Tea, it returns a string. You write Update (the logic) and View (the look) around the Model (the state), and the Runtime takes care of moving data between them. Once View returns, the Runtime renders it and the next cycle begins.
 
 <Partial name="elm-architecture" />
 
-Bubble Tea expresses the Elm Architecture through an interface called `Model`, which defines the following methods.
+In Bubble Tea, the architecture takes the form of an interface called `Model` with these methods:
 
-- `Init()`: sends the first Message and starts the cycle
-- `Update()`: takes a Message (an event such as a key press), does what is needed, and returns a new Model
-- `View()`: builds the string to output and returns it
+- `Init()`: sends the first Message to start the cycle
+- `Update()`: takes a Message (an event such as a key press), handles it, and returns a new Model
+- `View()`: builds the output and returns it as a string
 
-The flow is to create a struct `model` that satisfies the `Model` interface, and implement `Update()`, `View()` and the `Message`s that go between them.
+So you define a struct `model` that satisfies `Model`, then implement `Update()`, `View()` and the `Message`s that pass between them.
 
-Events such as key presses and data changes are called `Message`s. `Update` receives one, does the work for it, and calls `View`. Handling `Quit` (ending the cycle) is also up to you, so Bubble Tea basically just keeps repeating `Update ←(Model)→ View`.
+Key presses, data changes and other events are all `Message`s. `Update` receives one, does whatever it calls for, and `View` runs next. Even quitting (ending the cycle) is yours to implement, so at its core Bubble Tea just runs `Update ←(Model)→ View` over and over.
 
-This was my first time writing a terminal app with Bubble Tea, but since there is a set place for the state, the processing and the look, I could write it without getting lost. [@motemen's blog post](https://motemen.hatenablog.com/entry/2022/06/introduction-to-go-bubbletea) (in Japanese), which I read first, helped a lot.
+This was my first terminal app in Bubble Tea, but with a fixed place for the state, the logic and the look, I never had to stop and wonder where something should go. [@motemen's post](https://motemen.hatenablog.com/entry/2022/06/introduction-to-go-bubbletea) (in Japanese) was the first thing I read, and it helped a lot.
 
 ## Looking back
 
-It took some effort after a long break from it, but it turned out the way I wanted. The [first release](https://github.com/babarot/gomi/releases/tag/v0.1.2) of gomi was in 2015, when I was still a university student. Ten years on, I am still working on it, and I think I have kept at it pretty well.
+Coming back to the code after a long break took some effort, but the result is what I wanted. gomi's [first release](https://github.com/babarot/gomi/releases/tag/v0.1.2) was in 2015, back when I was a university student. Ten years later I'm still working on it, which I'm pretty happy about.
 
-This is actually the second time I have rewritten the UI. Putting the first[^first] and the second[^second] side by side, I think this one came out the best.
+This is actually the UI's third incarnation. Next to the first[^first] and the second[^second], I think this one is the best of the three.
 
 :::carousel{ratio=8/5 fit=contain backdrop=edge autoplay=false}
 ![Third UI (2026)](./demo-4.gif "Third UI (2026)")
@@ -52,11 +52,11 @@ This is actually the second time I have rewritten the UI. Putting the first[^fir
 :::
 
 :::addendum{date=2025-02-08}
-I updated the website too.
+The website got an update too.
 :::
 
 https://babarot.me/gomi
 
-[^tea]: The Tea in Bubble Tea may come from **T**he **E**lm **A**rchitecture.
-[^first]: Looking back at the code, the UI was my own implementation on top of [termbox-go](https://github.com/nsf/termbox-go). I think I wrote it with peco and fzf, back when their code was still small, as references.
-[^second]: Much of the termbox-go implementation was modeled on other tools, and there were parts even I did not fully understand, so I could no longer keep maintaining it. I had been thinking the UI was better left to a library when I found [promptui](https://github.com/manifoldco/promptui), and switched to it.
+[^tea]: The "Tea" in Bubble Tea may well come from **T**he **E**lm **A**rchitecture.
+[^first]: Looking back at the code, the first UI was my own, written on top of [termbox-go](https://github.com/nsf/termbox-go). I think I modeled it on peco and fzf, back when their code was still small.
+[^second]: Much of the termbox-go version was borrowed from other tools, and there were parts even I didn't fully understand, so it had become hard to maintain. I was already thinking a library should handle the UI when I found [promptui](https://github.com/manifoldco/promptui), and I switched to it.
