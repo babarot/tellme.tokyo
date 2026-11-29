@@ -27,7 +27,11 @@ export type CarouselOptions = {
   fit?: 'cover' | 'contain';
   /** what fills the bands fit=contain leaves: "none" (the placeholder) or "edge" (each photo's edge color). Default "none" */
   backdrop?: 'none' | 'edge';
+  /** accessible names of the buttons; {n} is the photo's number. Japanese by default */
+  labels?: { prev?: string; next?: string; slide?: string };
 };
+
+const DEFAULT_LABELS = { prev: '前の写真', next: '次の写真', slide: '{n} 枚目' };
 
 const chevron = (points: string) => ({
   type: 'element',
@@ -45,6 +49,7 @@ const raw = (tagName: string, properties: Record<string, unknown>, hChildren: an
 
 export default function remarkCarousel(options: CarouselOptions = {}) {
   const { name = 'carousel', interval = 7000, autoplay = true, ratio = '16/9', indicator = 'dot', fit = 'cover', backdrop = 'none' } = options;
+  const labels = { ...DEFAULT_LABELS, ...options.labels };
 
   return async (tree: any, file: any) => {
     await eachContainer(tree, name, async (node) => {
@@ -69,15 +74,15 @@ export default function remarkCarousel(options: CarouselOptions = {}) {
       const controls =
         images.length > 1
           ? [
-              raw('button', { type: 'button', className: ['carousel-prev'], ariaLabel: '前の写真' }, [chevron('15 18 9 12 15 6')]),
-              raw('button', { type: 'button', className: ['carousel-next'], ariaLabel: '次の写真' }, [chevron('9 18 15 12 9 6')]),
+              raw('button', { type: 'button', className: ['carousel-prev'], ariaLabel: labels.prev }, [chevron('15 18 9 12 15 6')]),
+              raw('button', { type: 'button', className: ['carousel-next'], ariaLabel: labels.next }, [chevron('9 18 15 12 9 6')]),
               raw(
                 'div',
                 { className: ['carousel-indicators', `carousel-indicators-${attrs.indicator ?? indicator}`] },
                 images.map((_, i) => ({
                   type: 'element',
                   tagName: 'button',
-                  properties: { type: 'button', className: i === 0 ? ['carousel-indicator', 'active'] : ['carousel-indicator'], ariaLabel: `${i + 1} 枚目` },
+                  properties: { type: 'button', className: i === 0 ? ['carousel-indicator', 'active'] : ['carousel-indicator'], ariaLabel: labels.slide.replace('{n}', String(i + 1)) },
                   children: [],
                 })),
               ),

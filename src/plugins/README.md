@@ -66,7 +66,8 @@ after `github-code`, whose code blocks get its copy button too.
 
 ```ts
 [remarkGallery, { rowHeight: 150, gap: 5, thumbnailWidths: [300, 600, 900, 1200] }]
-[remarkCarousel, { interval: 7000, autoplay: true, ratio: '16/9', indicator: 'dot' }]
+[remarkCarousel, { interval: 7000, autoplay: true, ratio: '16/9', indicator: 'dot', labels: { prev: 'Previous photo', next: 'Next photo', slide: 'Photo {n}' } }]
+initLightbox(document, { prev: 'Previous photo', next: 'Next photo', close: 'Close' })
 [remarkGitHubCode, { cacheFile: '.cache/github-code.json' }]
 [remarkLinkPreview, { cacheFile: '.cache/link-previews.json', imageDir: 'public/link-previews', imageBase: '/link-previews/', retryAfterDays: 30 }]
 [remarkRevision, { labels: { addendum: 'Added {date}', latest: 'Latest', previous: 'Previous', tabs: 'Versions' } }]
