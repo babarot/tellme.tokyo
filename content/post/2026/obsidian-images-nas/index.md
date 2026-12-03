@@ -88,7 +88,7 @@ Obsidian 側では画像を貼り付けたときに自動でアップロード�
 
 これで Obsidian 上でスクリーンショットを Cmd+V で貼り付けると、Image Uploader が画像をインターセプトして API にアップロードし、返ってきた URL を `![](https://assets.babarot.dev/files/2026/02/...)` として Markdown に挿入してくれる。めちゃくちゃ快適。
 
-![](https://assets.babarot.dev/files/2026/02/67fdd0e4f74a2f52.png)
+![](https://gazo.dev/assets/71ca66b9-115f-4ddc-923f-6530a1bed380.png)
 
 curl からも普通に使える。そのため既存のメディアファイルたちをまとめて NAS に移行するのもスクリプトを書けば簡単に出来そうなのも良い。
 
@@ -99,7 +99,7 @@ $ curl -X POST -H "X-API-Key: $KEY" -F "file=@screenshot.jpg" \
 {"filename":"2df20bfac0b76347.jpg",
  "path":"2026/02/2df20bfac0b76347.jpg",
  "size":33404,
- "url":"https://assets.babarot.dev/files/2026/02/2df20bfac0b76347.jpg"}
+ "url":"https://gazo.dev/assets/a484c983-1311-47a8-a865-7d382c5d71c6.jpg"}
 ```
 
 ## おわりに
