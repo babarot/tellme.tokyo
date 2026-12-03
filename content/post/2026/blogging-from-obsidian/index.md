@@ -131,7 +131,7 @@ Cloudflare Pages
 
 -->
 
-<picture> <!-- ダークモード用 --> <source srcset="https://assets.babarot.dev/files/2026/02/13bf1ac346eb9b17.png" media="(prefers-color-scheme: dark)" /> <!-- ライトモード用 --> <source srcset="https://assets.babarot.dev/files/2026/02/c6aa89cec4cf501a.png" /> <img src="preview.jpg" alt="" width="" height="" /> </picture>
+<picture> <!-- ダークモード用 --> <source srcset="https://gazo.dev/assets/1155273d-33e8-43a0-a9b9-77c73f215073.png" media="(prefers-color-scheme: dark)" /> <!-- ライトモード用 --> <source srcset="https://gazo.dev/assets/41e3b8c1-d48f-4b70-b9e9-d6bb2b0bcb8a.png" /> <img src="preview.jpg" alt="" width="" height="" /> </picture>
 pushすると自動でPRが作成され、Cloudflare PagesのプレビューURLがコメントに投稿される。
 
 ## 移行前後の比較
