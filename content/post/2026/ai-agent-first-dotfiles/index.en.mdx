@@ -1,0 +1,266 @@
+---
+title: "Rebuilding my dotfiles for AI agents"
+description: ""
+draft: false
+hidden: false
+langSwitch: true
+---
+
+These days, most of the commands typed in my terminal aren't typed by me. They come from Claude Code and Codex (just "AI" from here on). When I counted recently, I had run `gh` 80 times; AI had run it 1,339 times.
+
+My [dotfiles](https://github.com/babarot/dotfiles), on the other hand, are ten-plus years of settings meant to make life comfortable for a human. Claude Code loads that `.zshrc` before it runs anything, so every setting made for me applies to AI too, and quite a few of them get in its way:
+
+- `cd` was [enhancd](https://github.com/babarot/enhancd), which picks the destination with fzf, so AI's `cd ..` sat waiting for input and never came back
+- `cp` is an alias for `cp -i`, so every overwrite asks for confirmation
+- `ls` is an alias for exa, and `ls -1t` dies with `Flag -t needs a value`
+- `EDITOR=vim`, so when AI runs `git commit` without arguments, an editor opens and everything stops
+
+Each of these is small, but if AI is now the main user of my terminal, the environment should fit AI rather than the other way around. So I rebuilt my dotfiles on the assumption that AI is the one using them. That came down to three things:
+
+1. Assume the shell's default user is AI, and make the human settings opt-in
+2. Get the commands AI uses in order
+3. Put each tool's installation and settings in one file
+
+## 1. AI by default, humans opt in
+
+The idea is to rebuild the shell as a workspace for AI. AI is its main user now, so the top priority is letting AI do its best work: commands behave the way AI knows them, with no room for misunderstanding.
+
+So when a shell starts, it assumes AI started it. The baseline is plain zsh, and the human settings load only when the shell can tell a human started it. The human has to declare "I'm a human" before the conveniences turn on.
+
+This way, when something in the settings is wrong, it's the human who pays. If I forget to add a human setting, I notice right away and fix it. Do it the other way around, with human settings by default and removed only for AI, and when I forget to remove one, it's AI that pays. Every time AI runs into an alias it doesn't recognize in its shell, it goes looking for a workaround, and at worst auto mode stops or it asks the user to confirm.
+
+Whether it's a human is decided by `is_human` in `.zshenv`.
+
+```zsh
+is_human() {
+    [[ -t 0 && -t 1 ]] || return 1
+    [[ -z $CLAUDECODE$CODEX_SANDBOX$GEMINI_CLI$CURSOR_AGENT$AI_AGENT ]]
+}
+```
+
+It counts as a human only when stdin and stdout are TTYs and none of the environment variables AI sets are present. I first tried to go by `$TERM`, but `TERM` is passed down from the terminal as is, so it couldn't tell the two apart. A TTY turned out to be the most direct sign of "someone is at the keyboard."
+
+`.zshenv` is read by every shell, so this is where the AI-side values get set.
+
+```zsh
+if is_human; then
+    export EDITOR=vim PAGER=less
+else
+    # Nobody can answer an editor, pager or password prompt: fail fast
+    export EDITOR=true VISUAL=true GIT_EDITOR=true GIT_SEQUENCE_EDITOR=true
+    export PAGER=cat GIT_PAGER=cat MANPAGER=cat
+    export GIT_TERMINAL_PROMPT=0
+
+    # Settings read only by AI's shell (my.ai)
+    source ~/.config/zsh/ai.zsh
+fi
+```
+
+If AI starts an editor or a pager by accident, it returns at once instead of waiting.
+
+I said at the start that Claude Code reads `.zshrc`. But the shell Claude Code runs commands in isn't interactive: each command gets its own `zsh -c '...'`. `.zshrc` still applies because, when a session starts, Claude Code loads `.zshrc`, writes the aliases and functions it defines to a snapshot (`~/.claude/shell-snapshots/`), and loads that snapshot before every command.
+
+So `.zshrc` also bails out at the top unless it's a human.
+
+```zsh
+is_human || return 0
+```
+
+Aliases, plugins, the prompt, key bindings and setopt all come after this line. When Claude Code reads `.zshrc` to build its snapshot, it stops here, so none of the human settings make it into the snapshot. In AI's shell, `cp` is `cp` and `cd` is the builtin `cd`.
+
+It worked as intended: the snapshot went from 14,284 lines to 339, and AI's shell now starts in 0.01 seconds instead of 0.5. That means 1,445 functions from my human plugins had been riding along in AI's shell.
+
+## 2. Getting the commands AI uses in order
+
+AI writes commands the way it learned them. When my environment differs from what it knows, AI misreads it and makes mistakes, which is exactly what the aliases above did. There are three main ways to deal with that gap.
+
+### Make commands behave the way AI knows them
+
+Taking those aliases out of AI's shell is one example. Another: I don't install GNU coreutils. AI knows it's on macOS and writes BSD-style commands like `sed -i ''` and `stat -f`. With the GNU versions first in PATH, it's these carefully macOS-aware commands that break.
+
+The other way around, I install ahead of time the commands AI often reaches for but I don't have. Partway through a task, AI uses commands even for checks a human would do by eye. It prefers rg over grep to search for a string, and pipes any YAML it gets through yq. When the command isn't there, it gets `command not found` and either looks for another way or tries to install it. Either way, it's a detour from the actual work.
+
+Here's roughly what I have now:
+
+| Command | What AI uses it for |
+|---|---|
+| timeout | Putting a time limit on a command that might not finish (macOS doesn't have it) |
+| rg, fd | Searching for strings and files |
+| jq, yq | Pulling values out of JSON and YAML |
+| ast-grep | Searching and replacing code by its syntax |
+| shellcheck, shfmt | Checking and formatting shell scripts after writing them |
+
+Lately I've added duckdb, hyperfine and scc.
+
+### Pretend to be a command AI knows
+
+This goes the opposite way: `rm` is the one command I mislead AI about on purpose. Even in the shell AI uses, `alias rm=gomi` is loaded.
+
+Claude Code has no tool of its own for deleting files, so it always types rm. By my logs, it did so 621 times in the last 60 days, cleaning up temporary files, build output and the like. That's exactly why I wanted a mistaken rm to be something I could undo.
+
+[gomi](https://github.com/babarot/gomi) is an rm of my own that sends deleted files to the trash ([the post from when I made it](https://zenn.dev/babarot/articles/replacement-for-rm-command), in Japanese). It's built to be used in place of rm and takes rm's options as they are. Options gomi doesn't really need, since all it does is move things to the trash, like `-i`, `-r` and `-d`, are there as dummies that do nothing. They exist only to pass as rm, so a command like `rm -rf` is taken as is. Its exit codes match rm's, too.
+
+```console
+$ gomi -h
+...
+
+Compatible (rm) Options:
+  -i                      (dummy) prompt before every removal
+  -r, --recursive         (dummy) remove directories and their contents recursively
+  -R                      (dummy) same as -r
+  -f, --force             ignore nonexistent files, never prompt (effective with --prune)
+  -d, --dir               (dummy) remove empty directories
+  -v, --verbose           (dummy) explain what is being done
+```
+
+Being built to pass as rm made it perfect for misleading AI. AI goes on believing the `rm -rf` it typed is the real rm, and nothing goes wrong because of it. Better still, if AI deletes something by mistake, I can get it back from the trash with `gomi -b`.
+
+From AI's side, gomi can't be told apart from rm, so it's fine for AI to keep believing it's rm. Making commands behave the way AI expects and misleading it on purpose don't contradict each other. Both keep commands working the way AI knows them.
+
+### Limit what AI can do
+
+What I don't want AI to do, I forbid with Claude Code's `permissions.deny`. It can't read files with secrets in them, like `~/.ssh` and `.env`, and it can't use `sudo`. Python packages are the same story: the first thing AI types for anything Python is `pip install`, but I manage them with uv, so pip and poetry are denied. AI notices it was refused and switches to uv.
+
+```json:~/.claude/settings.json
+  "permissions": {
+    "deny": [
+      "Bash(poetry:*)",
+      "Bash(python -m pip:*)",
+      "Bash(python3 -m pip:*)",
+      "Bash(pip3:*)",
+      "Bash(pipx:*)",
+      "Bash(pip:*)",
+      "Bash(sudo:*)",
+      "Read(~/.ssh/**)",
+      "Read(**/.env)"
+```
+
+## 3. One file for each tool's installation and settings
+
+From here on it's about package management. This time I moved to [Nix](https://nixos.org/) (nix-darwin and home-manager), which lets me declare both the packages and their settings. One flake manages both of my Macs, personal and work, and `flake.lock` keeps their versions in step.
+
+The more I split settings between humans and AI, the more places there are to manage, and the easier it is to forget to install or remove something. So in moving to Nix, the thing I held on to was writing each tool's installation and its settings in the same file (co-location). It's the idea behind [afx](https://github.com/babarot/afx), a package manager I wrote earlier. In afx, each tool's entry in YAML held how to install it together with its aliases and environment variables.
+
+```yaml
+# ~/.config/afx/github.yaml
+- name: ogham/exa
+  owner: ogham
+  repo: exa
+  release:
+    name: exa
+    tag: v0.10.1
+  command:
+    link:
+    - from: bin/exa*
+      to: exa
+    alias:
+      ls: exa --group-directories-first
+      ll: exa --group-directories-first -l --header --git
+```
+
+I rebuilt that in Nix: one file per tool in `nix/home-manager/tools/`, and every file in the directory is loaded automatically.
+
+```nix
+# nix/home-manager/tools/eza.nix
+{ pkgs, ... }:
+{
+  home.packages = [ pkgs.eza ];
+
+  my.human.aliases = {
+    ls = "eza --group-directories-first";
+    ll = "eza --group-directories-first -l --header --git";
+  };
+}
+```
+
+Adding a tool means dropping in a file; dropping it means deleting the file. Its aliases and environment variables go with it, so you never end up with an alias left behind for a tool that's gone.
+
+Splitting into one file per tool does raise the question of how they get loaded. The `ls` alias in `eza.nix`, for instance, should apply only in a human's shell, so it has to load after `is_human || return 0` in `.zshrc`. But the settings are scattered across the tools' files. How do you gather them into that one spot?
+
+In afx, `afx init` turned the settings in the YAML (aliases, environment variables, plugin loading and so on) into a single shell script, so all `.zshrc` had to do was source it.
+
+```zsh
+source <(afx init)
+```
+
+When I looked for a way to do the same in Nix, home-manager's module system turned out to be exactly that.
+
+So I split where a setting is written into three, by who it's meant for: `my.human`, `my.ai` and `my.env`. Here's which files zsh reads when it starts, and in what order:
+
+<Partial name="zsh-startup-en" />
+
+Nix generates these three files from the settings in each tool's file, so they aren't in the dotfiles repository (how they're generated comes next). All three are gathered the same way and differ only in where they're loaded:
+
+| Setting | Written in | Loaded in | Reaches |
+|---|---|---|---|
+| Aliases, plugins, functions, environment variables for humans | Each tool's `my.human` | `.zshrc`, after the guard | Humans only |
+| Environment variables for AI, aliases AI is meant to use too | Each tool's `my.ai` | The AI side of the branch in `.zshenv` | AI only |
+| Tools' environment variables (`GOPATH` and so on) | Each tool's `my.env` | `.zshenv`, before the branch | Humans and AI |
+| PATH, locale | Written by hand in `.zshenv` | `.zshenv` | Humans and AI |
+
+What's hidden is the UX, not the tools themselves. eza is on AI's PATH too, so AI can use it by typing `eza` outright. `ls` just never turns into eza.
+
+### my.human: settings for the human's shell
+
+`my.human` is a home-manager option I defined. Whatever each tool's file puts in `my.human.aliases` or `my.human.env` is merged by Nix's module system and written out to a single file, `~/.config/zsh/human.zsh`. `.zshrc` just sources it below the guard.
+
+```nix
+# nix/home-manager/human.nix (excerpt)
+config.xdg.configFile."zsh/human.zsh".text = lib.concatLines (
+  lib.mapAttrsToList (k: v: "export ${k}=${sh v}") cfg.env
+  ++ ...  # source the zsh plugins in order
+  ++ lib.mapAttrsToList (k: v: "alias ${k}=${sh v}") cfg.aliases
+  ++ [ cfg.init ]
+);
+```
+
+Settings stay written per tool, yet they load in one place. This is what made me gladdest I'd moved to Nix.
+
+I named it `my.human` rather than something like `my.shell` because what goes in it isn't "shell settings" but "settings for humans." AI uses the same shell, so calling them shell settings doesn't tell you who they reach. With `my.human`, the name alone says that nothing written there reaches AI. And when AI adds a tool, it puts the aliases in `my.human` and they land on the human side without a second thought.
+
+### my.ai: settings only AI's shell reads
+
+The opposite of `my.human`: some settings should be read only by AI's shell. These go in `my.ai`, are written out to `~/.config/zsh/ai.zsh`, and are loaded on the AI side of the `is_human` branch in `.zshenv`. It makes things like giving bat `less -RF` as its pager for humans and `cat` for AI easy. The `rm` example from earlier lives here too.
+
+```nix
+# nix/home-manager/tools/gomi.nix (excerpt)
+{ pkgs, ... }:
+{
+  home.packages = [ pkgs.gomi ];
+
+  my.human.aliases.rm = "gomi";
+  my.ai.aliases.rm = "gomi";
+}
+```
+
+Writing the same line twice, once for humans and once for AI, is deliberate: it shows at a glance from the file that AI is meant to use the gomi alias as well.
+
+### my.env: settings both shells read
+
+Environment variables that both humans and AI need, like `GOPATH`, go in `my.env`. They're written out to `~/.config/zsh/env.zsh` and loaded in `.zshenv` before the `is_human` branch.
+
+### Shipping how to use the tool along with it
+
+Some recent CLI tools ship Agent Skills (`SKILL.md`) that teach an agent how to use them. So that these too can go in the tool's file, I made an option called `my.skills`.
+
+```nix
+# nix/home-manager/tools/hunk.nix
+{ pkgs, ... }:
+{
+  home.packages = [ pkgs.hunk ];
+
+  my.skills.hunk-review = "${pkgs.hunk}/share/skills/hunk/hunk-review";
+}
+```
+
+Each skill listed there is linked into both `~/.claude/skills`, which Claude Code reads, and `~/.agents/skills`, which Codex and others read. The skill points inside the installed package, so the tool and its skill can't drift apart in version, and removing the tool removes the skill. The moment a tool is installed, AI already knows how to use it.
+
+For humans, co-location meant "write the tool and its settings together." With AI in the lead, "how to use the tool" joins them, which I find interesting[^crit].
+
+[^crit]: Take [crit](https://github.com/tomasz-tomczyk/crit), which I started using recently: a review tool that lets you leave inline comments on a diff or a plan in the browser and hand them back to AI. It's new enough that AI itself shouldn't know about it. Even so, [crit.nix](https://github.com/babarot/dotfiles/blob/main/nix/home-manager/tools/crit.nix) installs crit's skill along with the tool, so AI works with it as if it "knew" how from the start, without my explaining anything.
+
+## Wrapping up
+
+These days AI edits my dotfiles more than I do, too. The repository has an AGENTS.md with rules like "a new tool goes in this file; human-facing settings go in `my.human`."
+
+Looking at the shell again with AI as the default user made it clear how much the settings for humans had been getting in AI's way. Default to AI, and add human conveniences as opt-in. Since setting it up this way, I no longer have to wonder whether a new tool will trip up AI.

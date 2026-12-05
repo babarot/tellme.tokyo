@@ -1,0 +1,56 @@
+<style>
+  /* the root of this tree is the event, not a file: set it apart, in the
+     weight of a headline but not its size, which would compete with h3 */
+  .tree > li > .row > b {
+    font-weight: 700;
+  }
+</style>
+
+<ul class="tree">
+  <li>
+    <div class="row"><b>zsh starts</b></div>
+    <ul>
+      <li>
+        <div class="row"><code>.zshenv</code><span class="note">read by every shell</span></div>
+        <ul>
+          <li>
+            <div class="row"><code>env.zsh</code><span class="tag gray">my.env</span></div>
+          </li>
+          <li>
+            <div class="row"><code>is_human</code><span class="note">decides</span></div>
+            <ul>
+              <li>
+                <div class="row"><span class="chip">yes</span><code>EDITOR=vim</code><span class="note">and so on</span><span class="tag orange">human</span></div>
+              </li>
+              <li>
+                <div class="row"><span class="chip">no</span><code>EDITOR=true</code><span class="note">and so on</span><span class="tag blue">AI</span></div>
+                <ul>
+                  <li>
+                    <div class="row"><code>ai.zsh</code><span class="tag blue">my.ai</span></div>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <div class="row"><code>.zshrc</code><span class="note">read by interactive shells</span></div>
+        <ul>
+          <li>
+            <div class="row"><code>is_human || return 0</code><span class="note blue">AI stops here</span></div>
+          </li>
+          <li>
+            <div class="row"><code>human.zsh</code><span class="tag orange">my.human</span></div>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<div class="caption legend">
+  <span class="tag gray">Human and AI</span>
+  <span class="tag blue">AI only</span>
+  <span class="tag orange">Human only</span>
+</div>
