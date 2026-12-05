@@ -2,7 +2,7 @@
   "http://b4b4r07.hatenadiary.com/entry/2016/10/17/205021": {
     "url": "http://b4b4r07.hatenadiary.com/entry/2016/10/17/205021",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:49.845Z"
+    "fetchedAt": "2026-12-05T09:29:33.590Z"
   },
   "http://gihyo.jp/magazine/SD/archive/2017/201707": {
     "url": "http://gihyo.jp/magazine/SD/archive/2017/201707",
@@ -21,17 +21,17 @@
   "http://mercan.mercari.com/entry/2016/10/18/120000": {
     "url": "http://mercan.mercari.com/entry/2016/10/18/120000",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:50.475Z"
+    "fetchedAt": "2026-12-05T09:29:33.975Z"
   },
   "http://qiita.com/b4b4r07/items/2cf90da00a4c2c7b7e60": {
     "url": "http://qiita.com/b4b4r07/items/2cf90da00a4c2c7b7e60",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:48.770Z"
+    "fetchedAt": "2026-12-05T09:29:32.491Z"
   },
   "http://site.crowi.wiki/": {
     "url": "http://site.crowi.wiki/",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:51.908Z"
+    "fetchedAt": "2026-12-05T09:29:32.544Z"
   },
   "http://tech.mercari.com/entry/2015/11/18/153421": {
     "url": "http://tech.mercari.com/entry/2015/11/18/153421",
@@ -110,7 +110,7 @@
   "https://b4b4r07.hatenadiary.com": {
     "url": "https://b4b4r07.hatenadiary.com",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:48.700Z"
+    "fetchedAt": "2026-12-05T09:29:32.359Z"
   },
   "https://babarot.me/gomi": {
     "url": "https://babarot.me/gomi",
@@ -143,7 +143,7 @@
   "https://builderscon.io/builderscon/tokyo/2016": {
     "url": "https://builderscon.io/builderscon/tokyo/2016",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:50.178Z"
+    "fetchedAt": "2026-12-05T09:29:33.842Z"
   },
   "https://claude.dev/blog/solving-code-review-at-anthropic/": {
     "url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
@@ -579,6 +579,20 @@
       "height": 480
     }
   },
+  "https://github.com/babarot/dotfiles/blob/main/home/skills/gist-plan/SKILL.md": {
+    "url": "https://github.com/babarot/dotfiles/blob/main/home/skills/gist-plan/SKILL.md",
+    "title": "dotfiles/home/skills/gist-plan/SKILL.md at main · babarot/dotfiles",
+    "description": "A repository that gathered files starting with dot - babarot/dotfiles",
+    "image": "https://opengraph.githubassets.com/57b6a0bc8fa6ffa7fb25f1d7d8d4fd09d19642923181d11cea5a7cd265bcdbd6/babarot/dotfiles",
+    "icon": "https://github.githubassets.com/favicons/favicon.svg",
+    "siteName": "GitHub",
+    "fetchedAt": "2026-12-05T07:27:47.230Z",
+    "localImage": {
+      "file": "d75b09036224caa9658076a43112a04a68a026b0f5f3954be41add394866e4f7.webp",
+      "width": 960,
+      "height": 480
+    }
+  },
   "https://github.com/crowi/go-crowi": {
     "url": "https://github.com/crowi/go-crowi",
     "title": "GitHub - crowi/go-crowi: A Go client for Crowi APIs",
@@ -764,12 +778,12 @@
   "https://medium.com/@catatsuy/2017年にお金を払ったサービス-6ae559c4c883": {
     "url": "https://medium.com/@catatsuy/2017年にお金を払ったサービス-6ae559c4c883",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:48.909Z"
+    "fetchedAt": "2026-12-05T09:29:33.623Z"
   },
   "https://medium.com/@upamune/2017年に課金した購読型サービス-1a2f76a2c676": {
     "url": "https://medium.com/@upamune/2017年に課金した購読型サービス-1a2f76a2c676",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:48.899Z"
+    "fetchedAt": "2026-12-05T09:29:33.612Z"
   },
   "https://mercari.connpass.com/event/92168/": {
     "url": "https://mercari.connpass.com/event/92168/",
@@ -787,8 +801,12 @@
   },
   "https://news.ycombinator.com/item?id=45610996": {
     "url": "https://news.ycombinator.com/item?id=45610996",
-    "failed": true,
-    "fetchedAt": "2026-10-23T15:38:27.508Z"
+    "title": "Understanding Spec-Driven-Development: Kiro, Spec-Kit, and Tessl | Hacker News",
+    "description": "",
+    "image": "",
+    "icon": "https://news.ycombinator.com/y18.svg",
+    "siteName": "news.ycombinator.com",
+    "fetchedAt": "2026-12-05T09:29:37.087Z"
   },
   "https://ponkotuy.hatenadiary.org/entry/20140827/1409127514": {
     "url": "https://ponkotuy.hatenadiary.org/entry/20140827/1409127514",
@@ -821,7 +839,7 @@
   "https://qiita.com/b4b4r07": {
     "url": "https://qiita.com/b4b4r07",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:48.444Z"
+    "fetchedAt": "2026-12-05T09:29:32.369Z"
   },
   "https://simonwillison.net/2025/Oct/5/parallel-coding-agents/": {
     "url": "https://simonwillison.net/2025/Oct/5/parallel-coding-agents/",
@@ -863,7 +881,7 @@
   "https://specifications.freedesktop.org/trash-spec/latest/": {
     "url": "https://specifications.freedesktop.org/trash-spec/latest/",
     "failed": true,
-    "fetchedAt": "2026-10-01T08:24:45.964Z"
+    "fetchedAt": "2026-12-05T09:29:34.348Z"
   },
   "https://tellme.tokyo": {
     "url": "https://tellme.tokyo",
@@ -877,7 +895,7 @@
   "https://tellme.tokyo/post/2015/06/03/macbook": {
     "url": "https://tellme.tokyo/post/2015/06/03/macbook",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:48.709Z"
+    "fetchedAt": "2026-12-05T09:29:32.371Z"
   },
   "https://theinouebrothers.net/": {
     "url": "https://theinouebrothers.net/",
@@ -896,7 +914,7 @@
   "https://twitter.com/b4b4r07/status/677389940095713280": {
     "url": "https://twitter.com/b4b4r07/status/677389940095713280",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:49.391Z"
+    "fetchedAt": "2026-12-05T09:29:33.520Z"
   },
   "https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/": {
     "url": "https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/",
@@ -915,7 +933,7 @@
   "https://www.google.co.jp/trends/explore?geo=JP&q=dein.vim,NeoBundle,vim-plug": {
     "url": "https://www.google.co.jp/trends/explore?geo=JP&q=dein.vim,NeoBundle,vim-plug",
     "failed": true,
-    "fetchedAt": "2026-10-01T10:05:50.799Z"
+    "fetchedAt": "2026-12-05T09:29:34.011Z"
   },
   "https://www.synology.com/ja-jp/products": {
     "url": "https://www.synology.com/ja-jp/products",
@@ -943,6 +961,20 @@
       "file": "339570ac7ede71e2c013889f4290bde09a2c51b64834b8fb18c71df8261b4502.webp",
       "width": 480,
       "height": 270
+    }
+  },
+  "https://zenn.dev/babarot/articles/claude-code-session-recall": {
+    "url": "https://zenn.dev/babarot/articles/claude-code-session-recall",
+    "title": "Claude Codeに過去の会話を思い出させる",
+    "description": "",
+    "image": "https://res.cloudinary.com/zenn/image/upload/s--lb0kX1Z0--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_55:Claude%2520Code%25E3%2581%25AB%25E9%2581%258E%25E5%258E%25BB%25E3%2581%25AE%25E4%25BC%259A%25E8%25A9%25B1%25E3%2582%2592%25E6%2580%259D%25E3%2581%2584%25E5%2587%25BA%25E3%2581%2595%25E3%2581%259B%25E3%2582%258B%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_37:babarot%2Cx_203%2Cy_121/g_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jSUZjTndjbUxlTHdLZklUSEV1UkdLX1FlbzFyaklGeUhCNnFadXZQUk96b29WR1prZjk9czk2LWM=%2Cr_max%2Cw_90%2Cx_87%2Cy_95/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE",
+    "icon": "https://static.zenn.studio/images/logo-transparent.png",
+    "siteName": "Zenn",
+    "fetchedAt": "2026-12-05T07:37:12.204Z",
+    "localImage": {
+      "file": "2bf1861fb173e8f851c388f6c886e372522abb017402c703bffee355337acfb1.webp",
+      "width": 960,
+      "height": 504
     }
   }
 }

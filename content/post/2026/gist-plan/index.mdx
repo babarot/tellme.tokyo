@@ -1,0 +1,81 @@
+---
+title: Gist で plan を管理する
+date: 2026-12-05
+slug: gist-plan
+description: ""
+draft: false
+hidden: false
+toc: false
+tags:
+  - ai
+  - claude-code
+---
+
+昔から Gist が好きで、リポジトリを作るほどでもないちょっとしたスクリプトをよく置いていた。最近は coding agent との作業で Gist を使う場面がまた増えて、その延長で、作業の plan も secret Gist に置くようになった。このやり方を gist-plan というスキルにまとめて使っているので、その紹介。
+
+## coding agent と Gist
+
+Gist は1つ1つが git リポジトリなので履歴が残り、それでいてリポジトリを持たなくていい。この気軽さに加えて、coding agent は `gh gist` で Gist を作る、読む、直すのがうまい。clone すれば、普通の git リポジトリとして編集して push できる。
+
+なので最近は、Claude Code が scratchpad に書いたスクリプトのうち、使い回せそうなものを Gist に置いている。たとえば、herdr の worktree を一覧して要らないものを消す `herdr-worktree-ctl` や、壊れたシンボリックリンクを消す `deadlink`。[dotfiles](https://github.com/babarot/dotfiles) からは flake の input として取り込んでいて、Gist を直して `nix flake update` すれば反映される。
+
+## plan を Gist に置く
+
+compact を挟んだり何日にもわたったりする大きな開発だと、plan は1つの Markdown に収まらないことが多い。設計書、進め方を書いた進行表、決めたことの記録に分かれ、画面のモックのようなファイルも加わる。
+
+これをどこに置くかが地味に悩ましかった。リポジトリの `docs/` に置くと、うっかりコミットしそうになる。公開リポジトリだと、作業中の経緯が履歴に残ってしまう。かといって会話の中だけに置くと、compact やセッションの切り替えで消える。
+
+そこで、スクリプトと同じように plan も Gist に置くことにした。Gist なら次のような都合がいい。
+
+- リポジトリの外にあるので、間違ってコミットすることがない
+- セッションや compact をまたいでも、URL さえあれば読める
+- ファイルを複数持てて、履歴も残る
+- `gh` と git で直せる
+- 作業が終わったら消せる
+
+この進め方をスキルにしたのが gist-plan。
+
+https://github.com/babarot/dotfiles/blob/main/home/skills/gist-plan/SKILL.md
+
+## gist-plan がやること
+
+「この作業の plan を作って」と頼むと、まず Gist にアップロードするか、ローカルに置いたままにするかを聞かれる。
+
+- Gist: secret Gist を作り、手元の `~/.local/share/gist-plan/<gist-id>/` に clone する。直すたびに push するので revision が残り、URL があれば別の Mac やスマホからも読める
+- ローカル: Gist に上げず、`~/.local/share/gist-plan/local/<日付>-<topic>/` に git リポジトリとして置く。中身は [gh-mini](https://github.com/babarot/gh-mini) で GitHub と同じ見た目にして読む（使いどころは後述する）
+
+Gist にはディレクトリがないので、ファイル名の先頭の番号で並びを決めている。
+
+| ファイル | 中身 |
+|---|---|
+| `00-index.md` | 目的、進行表、今どこにいて次に何をするか、未決事項（Q1、Q2...）、レビューの決まり、作業したセッションの ID |
+| `NN-<topic>.md` | 設計そのもの。大きくなったら話題ごとに分ける |
+| `70-mock.html` など | 画面のモック |
+| `80-diagrams.html` | plan を図にしたもの（頼んだときだけ） |
+| `90-decisions.md` | 決めたことと理由。追記だけで書き換えない |
+
+流れはこう。
+
+1. 設計を書いて、Fable と Codex にレビューさせる。致命的な指摘が出なくなるまで直す
+2. 設計を自分が承認するまで、コードは書かせない
+3. 進行表の段ごとに実装し、PR の前に差分をまたレビューさせる
+4. 段が終わるたびに進行表を更新する（Gist なら push、ローカルならコミット）
+5. 全部の段が終わったら、plan を消すか残すかを決める
+
+1 の設計で使うモックは [mock-me](https://github.com/babarot/dotfiles/blob/b25fbe58cf7d35ada6f174643277862cccfa386f/home/skills/mock-me/SKILL.md) スキルで、図は [teach-me](https://github.com/babarot/dotfiles/blob/b25fbe58cf7d35ada6f174643277862cccfa386f/home/skills/teach-me/SKILL.md) スキルで作っている。画面のある作業では、先にモックを触って見た目や操作を決めることが多い。たとえば [gomi](https://github.com/babarot/gomi) の TUI に削除の確認や絞り込み、ソートを足したときも gist-plan で進めていて、削除の確認で消える行だけ残して他を暗くするか、画面全体を暗くするかを、モックの上で見比べて選んだ。
+
+セッションを分けるときは、Gist の URL かローカルのパスを渡して「この plan の続きをやって」と言えばいい。`00-index.md` から読み直して、足りない経緯は、そこに書いてあるセッション ID から [claude-recall](https://github.com/babarot/claude-recall) で過去のセッションを読んで補ってくれる。claude-recall の使い方は以下の記事に書いた。
+
+https://zenn.dev/babarot/articles/claude-code-session-recall
+
+## どんなふうに使っているか
+
+2 PR 以上にまたがる作業や、セッションをまたぐ作業は、ほぼ全部これで進めている。そういう作業では、Claude の方から gist-plan で進めるかを聞いてくる。compact やセッションをまたいでも、最初に決めた設計からずれないのがいちばん助かっている。
+
+仕事には作業のチケットがあるので gist-plan はそもそも要らないが、個人の開発でも、まだ外に出したくない plan はある（secret Gist は URL があれば誰でも読める）。そういうときはローカルモードにして、手元の git リポジトリを gh-mini で読んでいる。
+
+気をつけているのは、plan の中でしか通じない言葉を外に出させないこと。S1 のような段の番号や plan のファイル名は、リポジトリの読み手には調べようがないので、PR の説明やコミット、コードのコメントに書かせない。
+
+Gist が増えてきたので、ターミナルから Gist を見たり、直したり、探したりする手段として [babarot/gist](https://github.com/babarot/gist) も作った（[作り直したときの記事](https://zenn.dev/babarot/articles/gist-tui-bubbletea-v2)）。ファイルごとのタブが並び、Markdown の表も整形して出るので、plan の進行表をさっと確かめるのにちょうどいい。
+
+![babarot/gist で plan の Gist を開いた画面](https://gazo.dev/assets/837e9ce7-19e9-40d3-b217-3bb255035867.png "設計書と進行表の Gist を babarot/gist で開いたところ")
