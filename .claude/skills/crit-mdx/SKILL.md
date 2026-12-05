@@ -1,6 +1,6 @@
 ---
 name: crit-mdx
-description: Review an .mdx post in this repository with Crit. Crit renders only .md, so the review runs on a .md copy in the scratchpad while every fix goes into the .mdx and is copied over after each round. Use whenever the user asks for a crit review (/crit, "critでレビュー", "critレビューしたい") and the target is an .mdx file, such as a post's index.mdx.
+description: Review an .mdx post in this repository with Crit. Crit renders only .md, so the review runs on a .md copy in the scratchpad while every fix goes into the .mdx and is copied over after each round. Use whenever the user asks for a crit review (/crit, "critでレビュー", "critレビューしたい") and the target is an .mdx file, such as a post's index.mdx. For a review of the page as it renders on the dev server, use crit-live.
 ---
 
 # Crit review for .mdx posts
