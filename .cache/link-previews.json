@@ -112,6 +112,34 @@
     "failed": true,
     "fetchedAt": "2026-12-05T09:29:32.359Z"
   },
+  "https://babarot.me/gh-desk/": {
+    "url": "https://babarot.me/gh-desk/",
+    "title": "gh-desk",
+    "description": "A desk in your terminal for the pull requests waiting on you. Try it in the browser.",
+    "image": "https://babarot.me/gh-desk/ogimage/screen.png",
+    "icon": "https://babarot.me/gh-desk/docs/favicon.svg",
+    "siteName": "babarot.me",
+    "fetchedAt": "2026-12-06T10:03:16.144Z",
+    "localImage": {
+      "file": "8b9dd92c64739866bc2e82288e5151b42b744fecf42aa5387295327b9e6501ae.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://babarot.me/gh-infra/": {
+    "url": "https://babarot.me/gh-infra/",
+    "title": "gh-infra",
+    "description": "Declarative GitHub infrastructure management via YAML",
+    "image": "https://babarot.me/gh-infra/ogimage/plan.png",
+    "icon": "https://babarot.me/gh-infra/favicon.svg",
+    "siteName": "gh-infra",
+    "fetchedAt": "2026-12-06T10:03:16.142Z",
+    "localImage": {
+      "file": "536c590bad82cca8b7059e0e8441217707c6b56b00f5fa8578b8d0a4b94b39ef.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
   "https://babarot.me/gomi": {
     "url": "https://babarot.me/gomi",
     "title": "gomi - A Safer Alternative to the UNIX rm Command",
@@ -722,13 +750,13 @@
   "https://gomi.dev": {
     "url": "https://gomi.dev",
     "title": "gomi - A Safer Alternative to the UNIX rm Command",
-    "description": "Never worry about accidentally deleting important files again. gomi moves them to trash instead of permanent deletion, giving you peace of mind in the command line.",
-    "image": "https://storage.googleapis.com/zenn-user-upload/b3b2ba4ffc5b-20250208.png",
-    "icon": "https://gomi.dev/favicon.ico",
+    "description": "gomi is a trash can for the command line. Use it like rm; nothing is gone until you empty it, and rm -b brings files back to where they were.",
+    "image": "https://gomi.dev/ogimage/can.png",
+    "icon": "https://gomi.dev/favicon/favicon.svg",
     "siteName": "gomi.dev",
-    "fetchedAt": "2026-10-01T08:24:46.191Z",
+    "fetchedAt": "2026-12-06T09:40:59.297Z",
     "localImage": {
-      "file": "dcefb609845997f9e27451c3b0562a9e50fed3ed222b775b06567880ccfced6b.webp",
+      "file": "74ac8b5682bc993f342619d8d1c4ce3a42b3cbeade9c21d9fcd8d857a2af5ea7.webp",
       "width": 960,
       "height": 504
     }
@@ -897,6 +925,34 @@
     "failed": true,
     "fetchedAt": "2026-12-05T09:29:32.371Z"
   },
+  "https://tellme.tokyo/post/2026/10/01/ai-agent-first-dotfiles/": {
+    "url": "https://tellme.tokyo/post/2026/10/01/ai-agent-first-dotfiles/",
+    "title": "dotfiles を AI agent のために作り変えた",
+    "description": "最近、自分のターミナルでコマンドを打っているのは、ほとんど自分ではなく Claude Code や Codex だった（以下 AI）。試しに数えてみると、直近 gh を叩いた回数は自分が80回で、AI が1,339回だった。 一方で、10年…",
+    "image": "https://tellme.tokyo/og.png",
+    "icon": "https://tellme.tokyo/favicon.svg",
+    "siteName": "tellme.tokyo",
+    "fetchedAt": "2026-12-06T09:08:02.106Z",
+    "localImage": {
+      "file": "eef4810882b0d4e2413f1b598682c999280e26b9d4102d854fe0f31e6fe9bbd5.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://tellme.tokyo/post/2026/10/17/nix-dotfiles-dependencies/": {
+    "url": "https://tellme.tokyo/post/2026/10/17/nix-dotfiles-dependencies/",
+    "title": "dotfiles の管理を Nix にしてよかった",
+    "description": "dotfiles を10年以上いじってきて、ツールを足したり消したりするたびに、同じ3つの課題にぶつかってきた。 消したのに残る: Kubernetes を触らなくなって kubectl は消したのに、kubectx や krew、~/.k…",
+    "image": "https://tellme.tokyo/og.png",
+    "icon": "https://tellme.tokyo/favicon.svg",
+    "siteName": "tellme.tokyo",
+    "fetchedAt": "2026-12-06T09:08:02.104Z",
+    "localImage": {
+      "file": "eef4810882b0d4e2413f1b598682c999280e26b9d4102d854fe0f31e6fe9bbd5.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
   "https://theinouebrothers.net/": {
     "url": "https://theinouebrothers.net/",
     "title": "The Inoue Brothers",
@@ -963,6 +1019,20 @@
       "height": 270
     }
   },
+  "https://zenn.dev/babarot/articles/ai-rss-reader-oksskolten": {
+    "url": "https://zenn.dev/babarot/articles/ai-rss-reader-oksskolten",
+    "title": "AI機能搭載のRSSリーダーを作った",
+    "description": "",
+    "image": "https://res.cloudinary.com/zenn/image/upload/s--1dYaaZdr--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_55:AI%25E6%25A9%259F%25E8%2583%25BD%25E6%2590%25AD%25E8%25BC%2589%25E3%2581%25AERSS%25E3%2583%25AA%25E3%2583%25BC%25E3%2583%2580%25E3%2583%25BC%25E3%2582%2592%25E4%25BD%259C%25E3%2581%25A3%25E3%2581%259F%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_37:babarot%2Cx_203%2Cy_121/g_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jSUZjTndjbUxlTHdLZklUSEV1UkdLX1FlbzFyaklGeUhCNnFadXZQUk96b29WR1prZjk9czk2LWM=%2Cr_max%2Cw_90%2Cx_87%2Cy_95/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE",
+    "icon": "https://static.zenn.studio/images/logo-transparent.png",
+    "siteName": "Zenn",
+    "fetchedAt": "2026-12-06T09:08:02.279Z",
+    "localImage": {
+      "file": "0bd9d2ad18ed1e1603cb7f1afa9a90dd7439c3d6b854fa6abcd3e1d04591557f.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
   "https://zenn.dev/babarot/articles/claude-code-session-recall": {
     "url": "https://zenn.dev/babarot/articles/claude-code-session-recall",
     "title": "Claude Codeに過去の会話を思い出させる",
@@ -973,6 +1043,76 @@
     "fetchedAt": "2026-12-05T07:37:12.204Z",
     "localImage": {
       "file": "2bf1861fb173e8f851c388f6c886e372522abb017402c703bffee355337acfb1.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://zenn.dev/babarot/articles/gh-desk-terminal-pr-review": {
+    "url": "https://zenn.dev/babarot/articles/gh-desk-terminal-pr-review",
+    "title": "PRのapproveとmergeをまとめて捌くgh extensionを作った",
+    "description": "",
+    "image": "https://res.cloudinary.com/zenn/image/upload/s--OFHhIQy_--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_55:PR%25E3%2581%25AEapprove%25E3%2581%25A8merge%25E3%2582%2592%25E3%2581%25BE%25E3%2581%25A8%25E3%2582%2581%25E3%2581%25A6%25E6%258D%258C%25E3%2581%258Fgh%2520extension%25E3%2582%2592%25E4%25BD%259C%25E3%2581%25A3%25E3%2581%259F%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_37:babarot%2Cx_203%2Cy_121/g_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jSUZjTndjbUxlTHdLZklUSEV1UkdLX1FlbzFyaklGeUhCNnFadXZQUk96b29WR1prZjk9czk2LWM=%2Cr_max%2Cw_90%2Cx_87%2Cy_95/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE",
+    "icon": "https://static.zenn.studio/images/logo-transparent.png",
+    "siteName": "Zenn",
+    "fetchedAt": "2026-12-06T09:08:02.276Z",
+    "localImage": {
+      "file": "4252169b974a057f2af754231bff39fc70571b0ce8a7755003315678a4a52e9c.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://zenn.dev/babarot/articles/gist-tui-bubbletea-v2": {
+    "url": "https://zenn.dev/babarot/articles/gist-tui-bubbletea-v2",
+    "title": "ターミナルでGistを読み書きするTUIをBubbletea v2で作り直した",
+    "description": "",
+    "image": "https://res.cloudinary.com/zenn/image/upload/s--hpAHmGaS--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_55:%25E3%2582%25BF%25E3%2583%25BC%25E3%2583%259F%25E3%2583%258A%25E3%2583%25AB%25E3%2581%25A7Gist%25E3%2582%2592%25E8%25AA%25AD%25E3%2581%25BF%25E6%259B%25B8%25E3%2581%258D%25E3%2581%2599%25E3%2582%258BTUI%25E3%2582%2592Bubbletea%2520v2%25E3%2581%25A7%25E4%25BD%259C%25E3%2582%258A%25E7%259B%25B4%25E3%2581%2597%25E3%2581%259F%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_37:babarot%2Cx_203%2Cy_121/g_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jSUZjTndjbUxlTHdLZklUSEV1UkdLX1FlbzFyaklGeUhCNnFadXZQUk96b29WR1prZjk9czk2LWM=%2Cr_max%2Cw_90%2Cx_87%2Cy_95/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE",
+    "icon": "https://static.zenn.studio/images/logo-transparent.png",
+    "siteName": "Zenn",
+    "fetchedAt": "2026-12-06T09:08:02.274Z",
+    "localImage": {
+      "file": "39aa7360589ddf6e728b5eb39b5afed705927058b869fbb16f66859a6a3e0c0f.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://zenn.dev/babarot/articles/github-as-code-with-gh-infra": {
+    "url": "https://zenn.dev/babarot/articles/github-as-code-with-gh-infra",
+    "title": "Terraformを使わずにGitHubをコードで管理する",
+    "description": "",
+    "image": "https://res.cloudinary.com/zenn/image/upload/s--s5eL23Ma--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_55:Terraform%25E3%2582%2592%25E4%25BD%25BF%25E3%2582%258F%25E3%2581%259A%25E3%2581%25ABGitHub%25E3%2582%2592%25E3%2582%25B3%25E3%2583%25BC%25E3%2583%2589%25E3%2581%25A7%25E7%25AE%25A1%25E7%2590%2586%25E3%2581%2599%25E3%2582%258B%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_37:babarot%2Cx_203%2Cy_121/g_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jSUZjTndjbUxlTHdLZklUSEV1UkdLX1FlbzFyaklGeUhCNnFadXZQUk96b29WR1prZjk9czk2LWM=%2Cr_max%2Cw_90%2Cx_87%2Cy_95/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE",
+    "icon": "https://static.zenn.studio/images/logo-transparent.png",
+    "siteName": "Zenn",
+    "fetchedAt": "2026-12-06T09:08:02.275Z",
+    "localImage": {
+      "file": "c61e8ff289b64943178346ac06ac91ac1093b44fd12a50580b570be59a95f9e8.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://zenn.dev/babarot/articles/regomark-adr-checker": {
+    "url": "https://zenn.dev/babarot/articles/regomark-adr-checker",
+    "title": "ADRをregoでlintする",
+    "description": "",
+    "image": "https://res.cloudinary.com/zenn/image/upload/s--OEjJ7wKA--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_66:ADR%25E3%2582%2592rego%25E3%2581%25A7lint%25E3%2581%2599%25E3%2582%258B%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_37:babarot%2Cx_203%2Cy_121/g_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jSUZjTndjbUxlTHdLZklUSEV1UkdLX1FlbzFyaklGeUhCNnFadXZQUk96b29WR1prZjk9czk2LWM=%2Cr_max%2Cw_90%2Cx_87%2Cy_95/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE",
+    "icon": "https://static.zenn.studio/images/logo-transparent.png",
+    "siteName": "Zenn",
+    "fetchedAt": "2026-12-06T09:08:02.276Z",
+    "localImage": {
+      "file": "5cbb9d98491bfce3d7c6a890d6ff5244cddfe6358483199836d510d54e3bfacf.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://zenn.dev/babarot/articles/synology-nas-cli-syno": {
+    "url": "https://zenn.dev/babarot/articles/synology-nas-cli-syno",
+    "title": "Synology NASの状態をClaude Codeに把握してもらうためのCLIを作った",
+    "description": "",
+    "image": "https://res.cloudinary.com/zenn/image/upload/s--9s8ESrVN--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_55:Synology%2520NAS%25E3%2581%25AE%25E7%258A%25B6%25E6%2585%258B%25E3%2582%2592Claude%2520Code%25E3%2581%25AB%25E6%258A%258A%25E6%258F%25A1%25E3%2581%2597%25E3%2581%25A6%25E3%2582%2582%25E3%2582%2589%25E3%2581%2586%25E3%2581%259F%25E3%2582%2581%25E3%2581%25AECLI%25E3%2582%2592%25E4%25BD%259C%25E3%2581%25A3%25E3%2581%259F%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_37:babarot%2Cx_203%2Cy_121/g_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvQUNnOG9jSUZjTndjbUxlTHdLZklUSEV1UkdLX1FlbzFyaklGeUhCNnFadXZQUk96b29WR1prZjk9czk2LWM=%2Cr_max%2Cw_90%2Cx_87%2Cy_95/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE",
+    "icon": "https://static.zenn.studio/images/logo-transparent.png",
+    "siteName": "Zenn",
+    "fetchedAt": "2026-12-06T09:08:02.277Z",
+    "localImage": {
+      "file": "e51ca2b812de58f498abe62969b782dd796b2950de2f743ea7965b0de4d27d25.webp",
       "width": 960,
       "height": 504
     }

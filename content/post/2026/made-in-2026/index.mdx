@@ -1,0 +1,208 @@
+---
+title: 2026年に作ったもの
+date: 2026-12-06
+slug: made-in-2026
+description: ""
+draft: true
+hidden: false
+toc: true
+tags: []
+---
+
+今年は例年になく手を動かした年だった。といっても、[以前の記事](/post/2026/10/24/where-humans-spend-time/)にも書いたとおり、自分でコードを書くことはほとんどなくなっていて、手を動かしたのはだいたい Claude Code の方。そのぶん、作りたいと思ったものを思ったその日に形にできるようになって、気づいたらリポジトリがかなり増えていた。
+
+年の瀬なので、今年新しく作ったものと、昔作ったものを作り直したものをまとめておく。順番は作った時期ではなく、引きが強そうな順にした。
+
+## oksskolten
+
+[oksskolten](https://github.com/babarot/oksskolten) は、セルフホストで動かす RSS リーダー。今年作ったものの中ではいちばんスターが付いた。
+
+既存の RSS リーダーは、全文取得がフィードごとの設定になっていることが多く、要約や翻訳をしようとしてもフィードの抜粋しか手元にない。oksskolten は全記事について本文を取ってきて Markdown にして保存するので、要約、翻訳、記事とのチャット、全文検索を、抜粋ではなく記事の本文全体に対して行える。2月に private なリポジトリで作り始めて、3月に公開した。紹介用のサイト [oksskolten.com](https://oksskolten.com) も同じ月に作っている。
+
+:::img{scheme=light}
+![oksskolten の Inbox](https://gazo.dev/assets/ee6e5ad1-5053-455d-a9ed-49c350d437dd.png)
+:::
+
+:::img{scheme=dark}
+![oksskolten の Inbox](https://gazo.dev/assets/78f8d0f6-3f9b-4c86-9b0c-654cf4cb4da1.png)
+:::
+
+https://zenn.dev/babarot/articles/ai-rss-reader-oksskolten
+
+## gh-infra
+
+[gh-infra](https://github.com/babarot/gh-infra) は、GitHub のリポジトリ設定を YAML で書いて plan / apply する gh extension。Terraform の GitHub Provider でやることを、state ファイルなしでやる。
+
+個人のリポジトリを Terraform で管理するのは、state の置き場所から考えないといけないので重い。gh-infra は GitHub 側の今の状態を正として、YAML との差分を plan で見せる。ブランチ保護やラベルのような設定だけでなく、ファイルも複数のリポジトリにまとめて配れる。自分のリポジトリの設定は全部これで管理していて、今年いちばんリリースを出したツールでもある（40回）。
+
+:::img{scheme=light}
+![gh-infra の plan と apply](https://gazo.dev/assets/65bd7e7c-02e1-4e9f-9567-abd23e70aa2e.gif)
+:::
+
+:::img{scheme=dark}
+![gh-infra の plan と apply](https://gazo.dev/assets/677c5f97-6d9f-489c-8222-1588d65faac6.gif)
+:::
+
+https://zenn.dev/babarot/articles/github-as-code-with-gh-infra
+
+https://babarot.me/gh-infra/
+
+## claude-recall
+
+[claude-recall](https://github.com/babarot/claude-recall) は、Claude Code の過去のセッションを SQLite に溜めて、あとから探したり再開したりできるようにするツール。
+
+Claude Code はセッションの JSONL を一定期間で消してしまうので、「3つ前のタスクで何を決めたんだっけ」を後から追えない。claude-recall はセッションを SQLite に残し、Claude が MCP で過去のセッションを調べる、自分が TUI で探して再開する、Web UI で読む、の3通りで使える。4月に試作して一度止まり、9月末に再開して10月に v1.0.0 を出した。
+
+![recall の TUI でセッションを探して読む](https://gazo.dev/assets/7338f5c0-555a-4ad8-8300-2c6bdd8645ab.gif)
+
+https://zenn.dev/babarot/articles/claude-code-session-recall
+
+## dotfiles
+
+10年以上のコミット履歴を持つ [dotfiles](https://github.com/babarot/dotfiles) を、今年は2回作り直した。1回目は、シェルの主な利用者が AI になったので、素の zsh をデフォルトにして人間向けの設定を opt-in にした。2回目は、afx と Homebrew で入れていたツールを Nix（nix-darwin と home-manager）に移した。ついでに tmux もやめて herdr に移っている。
+
+どちらも記事に書いたので、詳しくはそっちで。
+
+https://tellme.tokyo/post/2026/10/01/ai-agent-first-dotfiles/
+
+https://tellme.tokyo/post/2026/10/17/nix-dotfiles-dependencies/
+
+## gh-desk
+
+[gh-desk](https://github.com/babarot/gh-desk) は、自分を待っている PR をターミナルで一覧して、approve や merge までそのまま進める gh extension。
+
+レビュー依頼が自分宛か、チーム宛か、bot（依存更新）かでタブを分けて並べる。依存更新の PR はルールで選んでまとめて approve と merge ができて、auto-merge やブランチの更新、CI 待ちまで追いかける。PR の worktree で読み取り専用の Claude に質問もできる。10月末に作り始めて、11月の3週間で v0.21 まで出した。
+
+![gh-desk で PR について Claude に聞き、依存更新の PR をまとめて merge する](https://gazo.dev/assets/579e7f4a-c303-4e3c-9468-29f8598c68f1.gif)
+
+https://zenn.dev/babarot/articles/gh-desk-terminal-pr-review
+
+https://babarot.me/gh-desk/
+
+## gomi
+
+[gomi](https://github.com/babarot/gomi) は、`rm` の代わりにファイルをゴミ箱に移す CLI。昔から作っているものだが、今年は v1.6.2 から v1.14.0 まで14回リリースした。
+
+春はテストとリファクタで足場を固めて、10月に TUI をまとめて直した（期間やサイズでの絞り込み、`--dry-run`、テーマ、高さの設定）。11月には Tokyo Night のテーマも入れている。
+
+![gomi のデモ](https://gazo.dev/assets/ef45759b-70de-44b0-b5d2-c366d639af97.gif)
+
+https://gomi.dev
+
+## gist
+
+[gist](https://github.com/babarot/gist) は、GitHub Gist をターミナルで読んだり編集したりする TUI。2017年に作ったものを、11月に v1 のコードを捨てて書き直し、v2 にした。
+
+一覧とプレビューを並べ、`lang:` や `updated:` のような条件で絞り込める。編集は自分のエディタで行い、push する前に diff を見せて、GitHub 側で変わっていたら push を止める。
+
+![gist で Gist を探し、絞り込み、編集する](https://gazo.dev/assets/51ab7801-e7dc-47c7-9f88-d185aa526470.gif)
+
+https://zenn.dev/babarot/articles/gist-tui-bubbletea-v2
+
+## zsh-history
+
+[zsh-history](https://github.com/babarot/zsh-history)（コマンド名は zhist）は、zsh の履歴をその場で検索して、今いるディレクトリやリポジトリで実行したコマンドに絞れるツール。これも2017年からあるリポジトリで、11月28日に新しい Go のモジュールから書き直し、1週間で v0.5.1 まで来た。
+
+`^R` でプロンプトの下に履歴が開き、global、dir、repo とスコープを切り替えられる。`$HISTFILE` は読むだけで書き込まず、どこで実行したかはフックで別のファイルに記録している。
+
+![zhist で履歴を絞り込み、リポジトリのスコープに切り替える](https://gazo.dev/assets/9a756abf-5576-4130-97ac-239e0d1e73cc.gif)
+
+## syno
+
+[syno](https://github.com/babarot/syno) は、Synology NAS の状態を読む CLI と MCP サーバー。DSM の Web UI を開かず、SSH もせず、DSM の Web API だけで状態を取る。
+
+`syno doctor` でストレージプール、ディスクの温度、DSM の更新、バックアップをまとめて点検できる。同じ機能を MCP と Claude Code のプラグインとして渡しているので、「NAS 大丈夫？」と Claude に聞けば答えてくれる。読み取り専用なので、変な操作をされる心配もない。
+
+https://zenn.dev/babarot/articles/synology-nas-cli-syno
+
+## gh-mini
+
+[gh-mini](https://github.com/babarot/gh-mini) は、Markdown のディレクトリを、手元で動く小さな GitHub のように表示するツール。
+
+アラートや Mermaid、数式、ファイルツリーなど、GitHub と同じ見た目でローカルの Markdown を読める。開いたディレクトリは1つのポートでまとめて配信して、⌘K で切り替える。直前のコミットからの差分や、`guide.md` と `guide.ja.md` のような翻訳を並べて見る機能もある。10月に作り始めて、2か月で v0.6.0 まで来た。
+
+:::img{scheme=light}
+![gh-mini](https://gazo.dev/assets/ba06d14a-e2bd-4f4b-8f2f-c22180fe60c3.png)
+:::
+
+:::img{scheme=dark}
+![gh-mini](https://gazo.dev/assets/7ad71d48-eee7-4ef2-a5a7-ee47865ad940.png)
+:::
+
+## xxsv
+
+[xxsv](https://github.com/babarot/xxsv) は、CSV、TSV、LTSV、JSONL のファイルをブラウザで表として見るツール。
+
+ファイルを保存するたびに、ソートやフィルタ、スクロール位置を保ったまま表を読み直して、変わったセルを光らせる。表はサーバー側が持っていて、ブラウザは見えている行だけを取りに行くので、100万行でも重くならない。
+
+:::img{scheme=light}
+![xxsv で表をソートし、範囲を選択する](https://gazo.dev/assets/bd308736-eb48-4ab1-b97d-f3b74ec602ec.png)
+:::
+
+:::img{scheme=dark}
+![xxsv で表をソートし、範囲を選択する](https://gazo.dev/assets/b75052dd-83c1-4627-a7d0-745c128b9f9e.png)
+:::
+
+## regomark
+
+[regomark](https://github.com/babarot/regomark) は、Markdown の文書を rego のポリシーで検査する CLI。
+
+Markdown を行番号付きの JSON にして OPA で評価する。必須のセクションやリンク切れのような構造は rego で判定し、「この ADR に決定が2つ入っていないか」のような意味の判断は LLM に聞いて warning にだけ使う。もともと conftest でやっていた ADR のチェックを、これに置き換えた。
+
+https://zenn.dev/babarot/articles/regomark-adr-checker
+
+## r2-image-hosting
+
+[r2-image-hosting](https://github.com/babarot/r2-image-hosting) は、自分の Cloudflare アカウントに置く画像ホスティング。README やブログに貼る画像の置き場所になっている。
+
+画像は R2 のカスタムドメインから直接配信するので、管理画面の Worker や D1 が止まっても画像は表示される。リモートの MCP サーバーも付けていて、Claude Code から直接画像を上げられる。2月に[自宅 NAS で画像ホスティングをした話](/post/2026/02/08/obsidian-images-nas/)を書いたが、自前のサーバーを持たない形に寄せたのがこれ。{/* TODO: gazo.dev がこれで動いているなら、そう書く */}
+
+## drop
+
+[drop](https://github.com/babarot/drop) は、自分や AI が作った HTML のページを置いておく場所。手元では SQLite、Cloudflare では Workers と D1 と R2 で、同じコードが動く。
+
+AI に何かを調べさせると、結果を HTML で返してくることが増えた。それを置いておく場所がなかったので作った。ページにはバージョンの履歴が付き、見る側からは1枚ずつ独立したページに見えて、一覧は自分にしか見えない。12月に入ってから同期の機能をやめて作り直している最中。{/* TODO: 公開時点の状態を確かめる */}
+
+## gh-tidy
+
+[gh-tidy](https://github.com/babarot/gh-tidy) は、手元のクローンを最新に保って、終わった worktree やブランチを片付ける gh extension。
+
+コーディングエージェントにリポジトリを渡すと、デフォルトブランチが古いままのクローンから作業を始めてしまうことがある。gh-tidy は自分のクローンを1画面に並べて、pull できるもの、変更が残っているもの、終わった worktree を見せて、その場で pull や削除ができる。
+
+![gh-tidy でクローンを更新し、終わった worktree を片付ける](https://gazo.dev/assets/e1ca33dc-9ba5-4a8d-94b2-2c4e935ef8db.gif)
+
+## bb
+
+[bb](https://github.com/babarot/bb) は、ターミナルで動く2ペインのファイルマネージャー。手元のディスクと SMB でマウントした NAS の間で、ファイルを1キーでコピーや移動ができる。
+
+コピーはジョブとして一覧と停止ができて、選んでいないファイルを上書きしない。migemo でローマ字から日本語のファイル名を探せる。12月5日に作り始めたばかりで、まだリリースもしていない。
+
+![bb で2つのペインの間でファイルをコピーする](https://gazo.dev/assets/531c7bc9-ab3d-405d-9ac7-e5b9572d46b0.gif)
+
+## naminator
+
+[naminator](https://github.com/babarot/naminator) は、写真を EXIF の撮影日時でリネームするコマンド。2023年に作ったもので、今年は書き直しではなく積み重ねで、exiftool を並列で呼ぶようにして速くし、リネーム後のパスを一覧やツリーで確認できる対話的な画面を足した。
+
+![naminator でリネーム後のパスをツリーで確認する](https://gazo.dev/assets/157f9cf0-8b90-4920-a180-4ba2df2c85ea.gif)
+
+## tellme.tokyo
+
+最後に、このブログ。10月に Hugo から Astro に作り直して、Cloudflare Workers から配信するようにした。古くなった記事を書き換えずに追記や改訂の履歴で残す仕組みや、記事の英語版を置く仕組みも入れている。
+
+:::img{scheme=light}
+![tellme.tokyo](https://gazo.dev/assets/b1c64398-5f4a-464e-a179-2518bfb5cdc6.png)
+:::
+
+:::img{scheme=dark}
+![tellme.tokyo](https://gazo.dev/assets/cbe85c0d-caf0-4a32-9349-41dd9b01033a.png)
+:::
+
+## おわりに
+
+最近は物騒なことも多いので、リポジトリは基本的に private で持っている。特に Web サービスのコードは、公開しても得るものがあまりない。ただ、private のままだと GitHub Actions の無料枠を超えて課金されるし、Homebrew や Nix でバイナリを配るのも面倒になる。なので、公開して困らないものは OSS にしていて、その中で便利そうなものを記事にしている。
+
+private リポジトリだと、いちばん大きいのはセルフホストの動画配信サービス。2023年から作っているもので、今年の秋に v3 をリリースした。v3 の開発期間だけで3,500コミットほどあって、今年作ったリポジトリのどれよりも多い。ほかにも、GitHub や Claude Code のセッション、Slack、Notion から毎日の作業を集めてトピックごとにつなげる claude-recap も作っている。マネーフォワードのようなセルフホストの資産記録アプリや画像のギャラリーサービスなど、Cloudflare の上で動く Web サービスもたくさん作った。
+
+振り返ると、今年の流れは oksskolten から始まっている。AI で情報を集めやすくなって、記事の全文を AI に読ませられる RSS リーダーが欲しくなったのがきっかけ（今なら Muse のようなもので済むかもしれないけど）。そのあと coding agent で開発することが一気に増えて、dotfiles を作り直し、Herdr や Rex を使って（Orca、Patheo、T3 Code なども試した）、エージェントが作業しやすい環境を整えた。
+
+ほかのツールも、だいたい作業の中で困ったことから生まれている。レビューする PR が増えたので gh-desk を作り、[Gist で plan を書く](/post/2026/12/05/gist-plan/)ことが増えたので gist を作り直し、ADR を書くことが増えたので regomark を作った。エージェントが古いクローンから作業を始めないように gh-tidy を、エージェントが作る HTML の置き場として drop を作ったし、過去のセッションを探したくなって claude-recall を、増えたリポジトリの設定を揃えるために gh-infra を作った。自分の作業で引っかかるところを見つけては、それを解決するツールを作る、というのを繰り返していた。自分で作ったものを使いながら、気になったところを自分で直していくのは、やっぱりいちばん楽しい。
