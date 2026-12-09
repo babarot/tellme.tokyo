@@ -47,6 +47,14 @@ https://zenn.dev/babarot/articles/github-as-code-with-gh-infra
 
 https://babarot.me/gh-infra/
 
+## cf-infra
+
+[cf-infra](https://github.com/babarot/cf-infra) は、Cloudflare の設定を YAML で書いて plan / apply する CLI。gh-infra と同じ考え方を、Cloudflare に当てはめたもの。
+
+DNS レコードやゾーンの設定、Access、Tunnel、それに Workers や R2、D1 まで、YAML に書いて plan と apply で反映する。state ファイルを持たず、マニフェストに書いていないものには触らない。Access で守るものは、Access を先に反映してから公開する順番にしている。12月に作り始めたばかりで、まだ alpha。
+
+![cf-infra の apply でアカウントをマニフェストの状態に戻す](https://gazo.dev/assets/9c1d4cc0-6af4-42c5-84a4-37ccb65ff798.gif)
+
 ## claude-recall
 
 [claude-recall](https://github.com/babarot/claude-recall) は、Claude Code の過去のセッションを SQLite に溜めて、あとから探したり再開したりできるようにするツール。
@@ -78,6 +86,16 @@ https://tellme.tokyo/post/2026/10/17/nix-dotfiles-dependencies/
 https://zenn.dev/babarot/articles/gh-desk-terminal-pr-review
 
 https://babarot.me/gh-desk/
+
+## gh-site
+
+{/* TODO: 開発が落ち着いたら、公開前に実際の機能に合わせて書き直す。スクリーンショットも入れる */}
+
+[gh-site](https://github.com/babarot/gh-site) は、GitHub の issue と PR を、手元で動く専用の Web UI で読んだり操作したりする gh extension。
+
+[Rex](https://www.superlogical.com/rex/docs/) を使うようになって、Mac を家に置いたままモバイル端末から開発できるようになった。ブラウザも `rex open` で開けるが、開けるのは localhost のページだけなので、GitHub の issue や PR が見られない。そこで、`gh site` で起動したサーバーが、issue と PR の画面を localhost で配信するようにした。
+
+一覧や詳細を見るだけでなく、コメント、行コメント付きのレビュー、通知を受信箱として読むこと、複数の issue や PR へのまとめての操作まで、ブラウザからできる。Claude Code や Copilot CLI に言葉で頼むこともできて、AI が操作を提案し、それを確かめてから自分で実行する。gh-desk が TUI で PR を速く捌くためのものなのに対して、こちらは issue も含めて、ターミナルのない場所から GitHub を扱うためのもの。
 
 ## gomi
 
@@ -153,15 +171,19 @@ https://zenn.dev/babarot/articles/regomark-adr-checker
 
 ## r2-image-hosting
 
-[r2-image-hosting](https://github.com/babarot/r2-image-hosting) は、自分の Cloudflare アカウントに置く画像ホスティング。README やブログに貼る画像の置き場所になっている。
+[r2-image-hosting](https://github.com/babarot/r2-image-hosting) は、自分の Cloudflare アカウントに置く画像ホスティング。自分は gazo.dev というドメインで動かしていて、このブログに貼る画像はここに置いている。
 
-画像は R2 のカスタムドメインから直接配信するので、管理画面の Worker や D1 が止まっても画像は表示される。リモートの MCP サーバーも付けていて、Claude Code から直接画像を上げられる。2月に[自宅 NAS で画像ホスティングをした話](/post/2026/02/08/obsidian-images-nas/)を書いたが、自前のサーバーを持たない形に寄せたのがこれ。{/* TODO: gazo.dev がこれで動いているなら、そう書く */}
+画像は R2 のカスタムドメインから直接配信するので、管理画面の Worker や D1 が止まっても画像は表示される。2月に[自宅 NAS で画像ホスティングをした話](/post/2026/02/08/obsidian-images-nas/)を書いたが、自前のサーバーを持たない形に寄せたのがこれ。
+
+リモートの MCP サーバーも付けていて、Claude Code や Codex、claude.ai のセッションの中から、エージェントがそのまま画像を上げられる。「この画像を上げて」と頼むと、エージェントが `create_upload` で1回だけ使えるアップロード用の URL を受け取り、そこにファイルを送って、公開 URL と Markdown を返してくる。この記事の GIF も、各リポジトリの README から拾ってこの流れで上げた。認証は、MCP クライアントから connect してブラウザでサインインすれば済むようにしている。
 
 ## drop
 
-[drop](https://github.com/babarot/drop) は、自分や AI が作った HTML のページを置いておく場所。手元では SQLite、Cloudflare では Workers と D1 と R2 で、同じコードが動く。
+[drop](https://github.com/babarot/drop) は、自分や AI が作った HTML のページを置いておく場所。Cloudflare の Workers、D1、R2 で動き、ページにはバージョンの履歴が付く。
 
-AI に何かを調べさせると、結果を HTML で返してくることが増えた。それを置いておく場所がなかったので作った。ページにはバージョンの履歴が付き、見る側からは1枚ずつ独立したページに見えて、一覧は自分にしか見えない。12月に入ってから同期の機能をやめて作り直している最中。{/* TODO: 公開時点の状態を確かめる */}
+AI に何かを調べさせると、結果を HTML で返してくることが増えた。それを置いておく場所がなかったので作った。drop にも MCP サーバーがあって、エージェントが作ったページを、Claude Code のセッションの中からそのまま drop に置ける。ページの検索や読み取り、新しいバージョンの保存、フォルダの整理、公開や共有まで、管理画面でできることはエージェントからも全部できる。こちらも、MCP クライアントから connect してブラウザでサインインすれば使える。
+
+やっていることは Claude の artifacts とほとんど同じ。違うのは、ページが自分の Cloudflare アカウントに置かれることと、Claude に限らず MCP のクライアントならどれからでも使えること。公開の仕方にもこだわっていて、公開したページは見る側からは1枚ずつ独立したページにしか見えず、ほかのページや一覧にはたどり着けない。期限付きの共有リンクも出せる。
 
 ## gh-tidy
 
@@ -171,13 +193,13 @@ AI に何かを調べさせると、結果を HTML で返してくることが�
 
 ![gh-tidy でクローンを更新し、終わった worktree を片付ける](https://gazo.dev/assets/e1ca33dc-9ba5-4a8d-94b2-2c4e935ef8db.gif)
 
-## bb
+## tfx
 
-[bb](https://github.com/babarot/bb) は、ターミナルで動く2ペインのファイルマネージャー。手元のディスクと SMB でマウントした NAS の間で、ファイルを1キーでコピーや移動ができる。
+[tfx](https://github.com/babarot/tfx) は、ターミナルで動く2ペインのファイルマネージャー。手元のディスクと SMB でマウントした NAS の間で、ファイルを1キーでコピーや移動ができる。
 
-コピーはジョブとして一覧と停止ができて、選んでいないファイルを上書きしない。migemo でローマ字から日本語のファイル名を探せる。12月5日に作り始めたばかりで、まだリリースもしていない。
+Windows の[あふｗ](https://afxw.sakura.ne.jp/)にならっていて、名前も Terminal File eXplorer と「ターミナルのあふ」をかけている。コピーはジョブとして一覧と停止ができて、選んでいないファイルを上書きしない。migemo でローマ字から日本語のファイル名を探せる。12月5日に作り始めて、7日に v0.1.0 を出した。
 
-![bb で2つのペインの間でファイルをコピーする](https://gazo.dev/assets/531c7bc9-ab3d-405d-9ac7-e5b9572d46b0.gif)
+![tfx で2つのペインの間でファイルをコピーする](https://gazo.dev/assets/18a85df8-c2ac-46a6-961e-d398c4dd169b.gif)
 
 ## naminator
 
