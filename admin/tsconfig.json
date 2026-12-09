@@ -11,5 +11,7 @@
     "skipLibCheck": true,
     "isolatedModules": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  // the page and the preview run in a browser: tsconfig.page.json
+  "exclude": ["src/page", "src/preview"]
 }
