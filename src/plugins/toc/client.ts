@@ -8,9 +8,11 @@
 // clicked, an ancestor names its input: data-shown-by="<id of the input>".
 import { activationLine, activeSlug } from './toc';
 
-export function initToc(root: ParentNode = document, offset = 80) {
+// Returns a function that stops following the scroll, for a page that
+// replaces its content (the post editor's preview).
+export function initToc(root: ParentNode = document, offset = 80): () => void {
   const links = [...root.querySelectorAll<HTMLAnchorElement>('.toc a[data-toc-slug]')];
-  if (!links.length) return;
+  if (!links.length) return () => {};
 
   // Each slug once, in page order (the same TOC can appear twice: sidebar and inline).
   const slugs = [...new Set(links.map((a) => a.dataset.tocSlug!))];
@@ -58,6 +60,11 @@ export function initToc(root: ParentNode = document, offset = 80) {
     });
   }
   update();
+  return () => {
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    document.removeEventListener('change', onScroll);
+  };
 }
 
 function reveal(el: HTMLElement) {
