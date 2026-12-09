@@ -7,6 +7,7 @@ It is its own pnpm project (`pnpm-workspace.yaml` here), so the blog's install a
 ## What it does
 
 - `#/`: the posts, newest first, from one GraphQL query (`src/api/github.ts`).
+- `#/new` (the + on the list): a new post from a year, a slug and a title, as `content/post/<year>/<slug>/index.mdx` with the front matter in the schema's order and `draft: true`, committed to `GITHUB_BRANCH` and opened in the editor (`src/api/new-post.ts`). A folder that has a post already, as `index.md` or `index.mdx`, is refused: Astro takes both as the same post.
 - `#/edit/<path>`: the post in CodeMirror. Saving is one commit to `GITHUB_BRANCH` through the Contents API, from the blob the edit started at: when the file changed since, GitHub answers 409 and nothing is written. Unsaved edits are kept in localStorage per post and offered back on the next open.
 - The round button swaps the editor and the preview. The preview (`/preview/`) is a post page of the live blog with its `<article>` replaced by the post being edited, rendered in the browser with the blog's plugins (`src/preview/`), so it has the blog's CSS, fonts and themes. The Worker passes the blog's `/_astro/`, `/fonts/` and `/link-previews/` through, since the blog's fonts are not served to other origins (`src/api/frame.ts`). Images, figures and the committed caches are read from raw.githubusercontent.com. What differs from the blog: images are the original files (the build makes WebP copies with sizes), a link not yet in the cache gets its card from the Worker (`/api/link-preview`) but no image until the next build, and characters no post has used yet fall back from the subset body font.
 
@@ -17,6 +18,8 @@ It is its own pnpm project (`pnpm-workspace.yaml` here), so the blog's install a
 | `GET /api/posts` | the list: path, title, date, draft, hidden |
 | `GET /api/post?path=` | a post's text and blob sha |
 | `PUT /api/post` | `{ path, text, sha, message }`: commit; 409 when the file changed since `sha` |
+| `GET /api/new-post?year=&slug=` | the post already in that folder, if any |
+| `POST /api/post` | `{ year, slug, title, message }`: commit a new post; 409 when the folder has one |
 | `GET /api/link-preview?url=` | a link card for the preview, by the blog's fetcher |
 
 ## How a request gets in

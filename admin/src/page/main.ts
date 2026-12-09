@@ -1,7 +1,9 @@
-// The editor's page: the list of posts (#/) and the editor of one
-// (#/edit/<path>). Plain TypeScript; the layout follows the blog's.
+// The editor's page: the list of posts (#/), the editor of one
+// (#/edit/<path>) and a new post (#/new). Plain TypeScript; the layout
+// follows the blog's.
 import type { EditorView } from '@codemirror/view';
-import { ApiError, getPost, listPosts, savePost, type PostEntry, type PostFile } from './api';
+import { ApiError, createPost, getPost, listPosts, postIn, savePost, type PostEntry, type PostFile } from './api';
+import { newPostText, postPath, SLUG, today } from '../api/new-post';
 import { dropDraft, readDraft, writeDraft } from './drafts';
 import { createEditor, setText } from './editor';
 import type { PreviewMessage } from '../preview/protocol';
@@ -18,23 +20,30 @@ const branchOf = (file: PostFile) => file.raw.split('/').at(-2) ?? '';
 let posts: { branch: string; posts: PostEntry[] } | undefined;
 const list = { q: '', filter: 'all' };
 
+async function loadPosts(): Promise<boolean> {
+  if (posts) return true;
+  main.innerHTML = '<p class="empty">読み込み中…</p>';
+  try {
+    posts = await listPosts();
+    return true;
+  } catch (e) {
+    main.innerHTML = `<p class="empty">一覧を読めなかった: ${esc(String((e as Error).message))}</p>`;
+    return false;
+  }
+}
+
 async function showList() {
   document.body.classList.remove('editing');
-  if (!posts) {
-    main.innerHTML = '<p class="empty">読み込み中…</p>';
-    try {
-      posts = await listPosts();
-    } catch (e) {
-      main.innerHTML = `<p class="empty">一覧を読めなかった: ${esc(String((e as Error).message))}</p>`;
-      return;
-    }
-  }
+  if (!(await loadPosts()) || !posts) return;
   main.innerHTML = `
     <div class="toolbar">
       <label class="find">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5" stroke-linecap="round"/></svg>
         <input class="search" type="search" placeholder="タイトルかパスで絞り込む" aria-label="絞り込み" value="${esc(list.q)}">
       </label>
+      <a class="plus" href="#/new" aria-label="新規作成" title="新規作成">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg>
+      </a>
     </div>
     <div class="filters"></div>
     <ul class="posts"></ul>
@@ -69,6 +78,86 @@ function drawRows() {
         })
         .join('')}</ul>`
     : '<p class="empty posts">該当する記事はない</p>';
+}
+
+// --- new post -----------------------------------------------------------
+
+async function showNew() {
+  document.body.classList.remove('editing');
+  if (!(await loadPosts()) || !posts) return;
+  const year = today().slice(0, 4);
+  const years = [...new Set([year, ...posts.posts.map((p) => p.path.split('/')[2])])].sort().reverse();
+  main.innerHTML = `
+    <form class="new">
+      <h1>新しい記事</h1>
+      <div class="row">
+        <label>年<select class="year">${years.map((y) => `<option${y === year ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select></label>
+        <label>slug<input class="slug mono" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+      </div>
+      <span class="where hint"></span>
+      <label>タイトル<input class="title" autocomplete="off" required></label>
+      <pre class="fm"></pre>
+      <div class="actions"><button class="btn primary" type="submit">作成して編集する</button><a class="link" href="#/">やめる</a></div>
+      <span class="failed err" hidden></span>
+    </form>`;
+  const form = main.querySelector<HTMLFormElement>('form.new')!;
+  const field = <T extends HTMLElement>(name: string) => form.querySelector<T>(`.${name}`)!;
+  const [yearIn, slugIn, titleIn] = [field<HTMLSelectElement>('year'), field<HTMLInputElement>('slug'), field<HTMLInputElement>('title')];
+  const where = field<HTMLSpanElement>('where');
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const failed = field<HTMLSpanElement>('failed');
+  // where the post would go and whether it can: checked against GitHub as
+  // the year and slug are typed, the last answer winning
+  let taken: string | null = null;
+  let asked = 0;
+  const draw = () => {
+    const slug = slugIn.value.trim();
+    field<HTMLPreElement>('fm').textContent = newPostText({ title: titleIn.value.trim() || '（タイトル）', slug: slug || '（slug）', date: today() }).trimEnd();
+    const ok = SLUG.test(slug);
+    where.className = `where ${taken ? 'err' : 'hint'}`;
+    where.textContent = !slug
+      ? 'content/post/<年>/<slug>/index.mdx を作る'
+      : !ok
+        ? 'slug は英小文字か数字で始め、英小文字、数字、-、_、. だけにする'
+        : taken
+          ? `content/post/${yearIn.value}/${slug}/ には既に記事がある（${taken}）。`
+          : `${postPath(yearIn.value, slug)} を作る`;
+    submit.disabled = !ok || !!taken || !titleIn.value.trim();
+  };
+  const check = async () => {
+    const slug = slugIn.value.trim();
+    taken = null;
+    draw();
+    if (!SLUG.test(slug)) return;
+    const mine = ++asked;
+    const answer = await postIn(yearIn.value, slug).catch(() => ({ existing: null }));
+    if (mine !== asked) return;
+    taken = answer.existing;
+    draw();
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  slugIn.addEventListener('input', () => (clearTimeout(timer), (taken = null), draw(), (timer = setTimeout(check, 300))));
+  yearIn.addEventListener('change', () => void check());
+  titleIn.addEventListener('input', draw);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    failed.hidden = true;
+    const [year, slug, title] = [yearIn.value, slugIn.value.trim(), titleIn.value.trim()];
+    try {
+      const made = await createPost({ year, slug, title, message: `Add the post ${slug}` });
+      posts = undefined; // the list shows it next time
+      location.hash = `#/edit/${made.path}`;
+    } catch (err) {
+      failed.hidden = false;
+      failed.textContent = `作れなかった: ${err instanceof ApiError && err.status === 409 ? 'このフォルダには既に記事がある' : (err as Error).message}`;
+      submit.disabled = false;
+      void check();
+    }
+  });
+  draw();
+  slugIn.focus();
 }
 
 // --- editor -------------------------------------------------------------
@@ -245,6 +334,7 @@ function route() {
   const edit = location.hash.match(/^#\/edit\/(.+)$/);
   session = undefined;
   if (edit) void showEditor(decodeURIComponent(edit[1]));
+  else if (location.hash === '#/new') void showNew();
   else void showList();
 }
 

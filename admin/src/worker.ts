@@ -1,6 +1,7 @@
 import { accessConfig, verifyAccess } from './access';
 import { assetTags, blogFile, framePage, isBlogFile, previewPage } from './api/frame';
-import { GitHubError, getPost, isPostPath, listPosts, savePost, type Repo } from './api/github';
+import { GitHubError, createPost, getPost, isPostPath, listPosts, postIn, savePost, type Repo } from './api/github';
+import { newPostText, postPath, SLUG, today } from './api/new-post';
 import { fetchPreview } from '../../src/plugins/link-preview/fetch';
 
 type Bindings = {
@@ -59,6 +60,21 @@ async function api(request: Request, url: URL, env: Bindings): Promise<Response>
       if (typeof path !== 'string' || !isPostPath(path) || typeof text !== 'string' || typeof sha !== 'string' || typeof message !== 'string' || !message.trim())
         return json({ error: 'path, text, sha and message are needed' }, 400);
       return json(await savePost(repo, { path, text, sha }, message.trim()));
+    }
+    case 'GET /api/new-post': {
+      // whether a new post can go to <year>/<slug>, for the form as it is typed
+      const year = url.searchParams.get('year') ?? '';
+      const slug = url.searchParams.get('slug') ?? '';
+      if (!/^\d{4}$/.test(year) || !SLUG.test(slug)) return json({ error: 'year and slug are needed' }, 400);
+      return json({ existing: await postIn(repo, `content/post/${year}/${slug}`) });
+    }
+    case 'POST /api/post': {
+      const { year, slug, title, message } = (await request.json()) as Record<string, unknown>;
+      if (typeof year !== 'string' || !/^\d{4}$/.test(year) || typeof slug !== 'string' || !SLUG.test(slug) || typeof title !== 'string' || !title.trim() || typeof message !== 'string' || !message.trim())
+        return json({ error: 'year, slug, title and message are needed' }, 400);
+      const path = postPath(year, slug);
+      const text = newPostText({ title: title.trim(), slug, date: today() });
+      return json({ path, ...(await createPost(repo, path, text, message.trim())) });
     }
     case 'GET /api/link-preview': {
       // a card for a link the committed cache does not have yet: the blog's own

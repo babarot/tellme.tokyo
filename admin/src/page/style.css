@@ -224,6 +224,93 @@ header.site {
 .search::-webkit-search-cancel-button {
   display: none;
 }
+.plus {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-muted);
+  border-radius: 4px;
+  text-decoration: none;
+}
+.plus:hover {
+  color: var(--c-heading);
+  background: var(--c-surface);
+}
+
+/* a new post */
+form.new {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 30rem;
+}
+form.new h1 {
+  font-size: 18px;
+  color: var(--c-heading);
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+form.new label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+form.new input,
+form.new select {
+  font: inherit;
+  font-size: 15px;
+  color: var(--c-ink);
+  background: transparent;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  padding: 7px 10px;
+}
+form.new input.mono {
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+form.new .row {
+  display: flex;
+  gap: 12px;
+}
+form.new .row label:first-child {
+  width: 6.5rem;
+  flex-shrink: 0;
+}
+form.new .row label:last-child {
+  flex: 1;
+}
+form.new .hint {
+  font-size: 12px;
+  color: var(--c-subtle);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+form.new .err {
+  font-size: 13px;
+  color: var(--c-danger);
+}
+pre.fm {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--c-surface);
+  border-radius: 4px;
+  color: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
 .filters {
   display: flex;
   gap: 12px;
