@@ -7,6 +7,8 @@ import remarkDirective from 'remark-directive';
 import remarkGallery from './src/plugins/gallery/remark';
 import remarkCarousel from './src/plugins/carousel/remark';
 import { edgeColor, imageSize } from './src/plugins/shared/image-file';
+import { jsonFile } from './src/plugins/shared/json-file';
+import { imageFiles } from './src/plugins/link-preview/image';
 import remarkImg from './src/plugins/img/remark';
 import remarkEmbed from './src/plugins/embed/remark';
 import remarkGitHubCode from './src/plugins/github-code/remark';
@@ -42,13 +44,13 @@ export default defineConfig({
         }),
         remarkImg,
         remarkEmbed,
-        [remarkGitHubCode, { cacheFile: '.cache/github-code.json' }],
+        [remarkGitHubCode, { cache: jsonFile('.cache/github-code.json') }],
         perLang(remarkRevision, { ja: { labels: labels.ja.revision }, en: { labels: labels.en.revision } }),
         remarkDirectiveFallback,
         remarkHeadingLevels,
         remarkMermaid,
         remarkCodeBlock,
-        [remarkLinkPreview, { cacheFile: '.cache/link-previews.json', imageDir: 'public/link-previews', imageBase: '/link-previews/' }],
+        [remarkLinkPreview, { cache: jsonFile('.cache/link-previews.json'), images: imageFiles('public/link-previews'), imageBase: '/link-previews/' }],
       ],
       // remarkRehype's labels are the Japanese ones; rehypeFootnoteLabels
       // gives the other languages theirs

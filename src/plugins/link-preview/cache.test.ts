@@ -2,9 +2,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCache, isFresh, needsImage, prune, readCache, unusedImages, writeCache } from './cache';
+import { jsonFile } from '../shared/json-file';
+import { createCache as create, isFresh, needsImage, prune, unusedImages, type CacheOptions } from './cache';
 
 const preview = (url: string) => ({ url, title: 'T', description: '', image: '', icon: '', siteName: 'example.com' });
+// file-backed, as in a build
+const createCache = ({ file, imageDir, ...rest }: { file: string; imageDir: string } & Partial<CacheOptions>) =>
+  create({ store: jsonFile(file), saved: (name) => fs.existsSync(path.join(imageDir, name)), ...rest });
 const withImage = (url: string) => ({ ...preview(url), image: 'https://img/og.png' });
 
 let dir: string;
@@ -132,17 +136,5 @@ describe('prune', () => {
 
   it('removes nothing when every entry is in use', () => {
     expect(prune({ 'https://a/': entry('https://a/') }, new Set(['https://a/', 'https://c/'])).removed).toEqual([]);
-  });
-});
-
-describe('readCache / writeCache', () => {
-  it('writes sorted by URL and reads it back', () => {
-    writeCache(file, { 'https://b/': preview('https://b/') as any, 'https://a/': preview('https://a/') as any });
-    expect(Object.keys(JSON.parse(fs.readFileSync(file, 'utf8')))).toEqual(['https://a/', 'https://b/']);
-    expect(Object.keys(readCache(file))).toEqual(['https://a/', 'https://b/']);
-  });
-
-  it('reads a missing file as empty', () => {
-    expect(readCache(file)).toEqual({});
   });
 });

@@ -2,8 +2,7 @@
 // linked sites being up, and a dead site keeps its card. A failed fetch is
 // kept too, and tried again once it is older than `retryAfterDays`. The same
 // goes for a preview's image, saved as a file (image.ts) and named here.
-import fs from 'node:fs';
-import path from 'node:path';
+import type { JsonStore } from '../shared/store';
 import type { SavedImage } from './image';
 import type { Preview } from './parse';
 
@@ -16,10 +15,18 @@ export type PreviewEntry = Preview & {
 };
 export type Entry = PreviewEntry | { url: string; failed: true; fetchedAt: string };
 
+// Where the previews' images are saved: imageFiles() (image.ts) in a build.
+export type ImageStore = {
+  /** whether the saved image `file` (a SavedImage's) is there */
+  has(file: string): boolean;
+  /** fetches and saves a page's image. null: it could not be saved */
+  save(imageUrl: string): Promise<SavedImage | null>;
+};
+
 export type CacheOptions = {
-  file: string;
-  /** where the saved images are */
-  imageDir: string;
+  store: JsonStore<Entries>;
+  /** whether a saved image is there (ImageStore's has) */
+  saved: (file: string) => boolean;
   /** days before a failed fetch is tried again. Default 30 */
   retryAfterDays?: number;
   now?: () => Date;
@@ -44,17 +51,6 @@ export function needsImage(entry: PreviewEntry, saved: (file: string) => boolean
 
 export type Entries = Record<string, Entry>;
 
-export function readCache(file: string): Entries {
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-}
-
-// Sorted by URL, so the committed file changes only where an entry does
-export function writeCache(file: string, entries: Entries) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const sorted = Object.fromEntries(Object.entries(entries).sort(([a], [b]) => a.localeCompare(b)));
-  fs.writeFileSync(file, JSON.stringify(sorted, null, 2) + '\n');
-}
-
 // The entries no post uses any more (pure): `used` is every card URL of every
 // post. Run by tools/prune-link-previews.ts, not by builds: a build converts
 // only the posts that changed, so it does not see every URL.
@@ -71,14 +67,13 @@ export function unusedImages(entries: Entries, files: string[]): string[] {
   return files.filter((f) => !named.has(f));
 }
 
-export function createCache({ file, imageDir, retryAfterDays = 30, now = () => new Date() }: CacheOptions) {
+export function createCache({ store, saved, retryAfterDays = 30, now = () => new Date() }: CacheOptions) {
   let entries: Entries | undefined;
-  const load = () => (entries ??= readCache(file));
-  const save = () => writeCache(file, load());
+  const load = () => (entries ??= store.read());
+  const save = () => store.write(load());
   // One fetch per URL even when several posts link it at once.
   const pending = new Map<string, Promise<Preview | null>>();
   const pendingImages = new Map<string, Promise<SavedImage | null>>();
-  const saved = (name: string) => fs.existsSync(path.join(imageDir, name));
 
   return {
     async get(url: string, fetchPreview: (url: string) => Promise<Preview | null>): Promise<Preview | null> {

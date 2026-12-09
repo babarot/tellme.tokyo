@@ -15,14 +15,14 @@ another Astro (or any unified) project as is.
 | `mermaid` | ```` ```mermaid ```` code blocks drawn as diagrams; follows the color scheme | remark, style, client |
 | `revision` | updates to an old post that keep what it said: `:::addendum` (a dated note) and `::::revisions` of `:::version` blocks, newest first (past ones under `<details>`, or `view=tabs`: tabs switched by CSS radios, no script); passes `updated` and the ids of past versions' headings (`revisionHiddenHeadings`) to the page as front matter | remark, style |
 | `img` | `:::img` for one image with options: `width` (most px), `scheme` (light or dark only), `frame` (a thin line around it) | remark, style |
-| `github-code` | `::github{url="https://github.com/<owner>/<repo>/blob/<ref>/<path>#L9-L19"}` shows those lines of the file, numbered as in the file, under a one-line header linking to it, with the ref (read at build time and cached; `lang=` overrides the language) | remark, source, fetch, cache, style |
+| `github-code` | `::github{url="https://github.com/<owner>/<repo>/blob/<ref>/<path>#L9-L19"}` shows those lines of the file, numbered as in the file, under a one-line header linking to it, with the ref (read at build time and cached in the `cache` store; `lang=` overrides the language) | remark, source, fetch, cache, style |
 | `code-block` | a copy button on every code block (on hover; none on touch screens); ```` ```json:package.json ```` shows the file name above the code | remark, style, client |
-| `link-preview` | a paragraph that is only a URL becomes a card with the page's title, description, image and icon (cached; the image is saved once as a WebP in `imageDir` and served from the site; failed fetches are retried after 30 days; `pnpm prune:link-previews` drops entries and images no post uses) | remark, urls, parse, fetch, image, cache, html, style |
+| `link-preview` | a paragraph that is only a URL becomes a card with the page's title, description, image and icon (cached in the `cache` store; the image is saved once as a WebP by the `images` store, `imageFiles(dir)` in a build, and served from the site; failed fetches are retried after 30 days; `pnpm prune:link-previews` drops entries and images no post uses) | remark, urls, parse, fetch, image, cache, html, style |
 | `heading-levels` | keeps the post title the only h1 without rewriting the source | remark |
 | `figure-caption` | `![alt](src "caption")` alone in a paragraph (or wrapped in a link) becomes a figure with a caption | rehype |
 | `footnote-labels` | renames the footnote section's heading and the back links' accessible name, for files that need other labels than remark-rehype's (a post in another language) | rehype |
 | `directive-fallback` | turns directives nothing handled back into their text (`ratio:16` stays as written) | remark |
-| `shared` | helpers shared by the plugins: directives, swipe, tests; `image-file.ts` reads a post's images with sharp for gallery's `imageSize` and carousel's `edgeColor` (a build passes them; nothing in a plugin imports Node, so the plugins also run in a browser) | |
+| `shared` | helpers shared by the plugins: directives, swipe, tests; `store.ts` is where a cache is kept; the Node-only pieces a build passes in as options are `image-file.ts` (gallery's `imageSize`, carousel's `edgeColor`, with sharp), `json-file.ts` (a cache in a JSON file) and `link-preview/image.ts`'s `imageFiles`. No remark plugin imports Node, so they also run in a browser | |
 
 ## Parts
 
