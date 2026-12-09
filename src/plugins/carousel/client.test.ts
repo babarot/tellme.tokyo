@@ -35,6 +35,14 @@ afterEach(() => {
 });
 
 describe('initCarousels', () => {
+  it('stops autoplay when the function it returns is called', () => {
+    document.body.innerHTML = markup(3);
+    const stop = initCarousels();
+    stop();
+    vi.advanceTimersByTime(15000);
+    expect(shown()).toBe('photo 1');
+  });
+
   it('shows the next and previous photo with the buttons, the indicator following', () => {
     document.body.innerHTML = markup(3);
     initCarousels();

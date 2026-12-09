@@ -11,6 +11,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "dont.tellme.tokyo", "custom_domain": true }],
+  // The repository the posts are in; a save is a commit to this branch
+  "vars": { "GITHUB_REPO": "babarot/tellme.tokyo", "GITHUB_BRANCH": "main" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -22,4 +24,5 @@
   //   ACCESS_TEAM_DOMAIN  the Access team domain, <team>.cloudflareaccess.com
   //   ACCESS_AUD          the Application Audience (AUD) tag of the Access application
   //   ALLOWED_EMAIL       the one address let in
+  //   GITHUB_TOKEN        a fine-grained token for GITHUB_REPO only, Contents: read and write
 }

@@ -1,0 +1,16 @@
+{
+  // The editor's page and the preview, which run in a browser (tsconfig.json
+  // is the Worker's). The preview type-checks the blog's code it imports.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["vite/client"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": ["src/page/**/*.ts", "src/preview/**/*.ts"]
+}

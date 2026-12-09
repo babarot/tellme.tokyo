@@ -4,6 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from '../shared/test-utils';
+import { edgeColor } from '../shared/image-file';
 import remarkCarousel from './remark';
 
 let dir: string;
@@ -68,12 +69,17 @@ describe('remarkCarousel', () => {
 
   it('paints each slide in its photo\'s edge color with backdrop=edge', async () => {
     const html = await render(':::carousel{fit=contain backdrop=edge}\n![a](shot.png)\n![b](missing.png)\n:::', {
-      remark: [remarkCarousel],
+      remark: [[remarkCarousel, { edgeColor }]],
       path: post,
     });
     expect(html).toContain('<div class="carousel-slide active" style="--carousel-backdrop:#1a1b26">');
     // a file that cannot be read keeps the placeholder
     expect(html).toContain('<div class="carousel-slide"><img src="missing.png"');
+  });
+
+  it('leaves the placeholder for backdrop=edge without edgeColor', async () => {
+    const html = await render(':::carousel{fit=contain backdrop=edge}\n![a](shot.png)\n:::', { remark: [remarkCarousel], path: post });
+    expect(html).not.toContain('--carousel-backdrop');
   });
 
   it('has no backdrop by default', async () => {

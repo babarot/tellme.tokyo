@@ -2,26 +2,14 @@
 // does not depend on GitHub, and a post keeps showing what it quoted after the
 // file changes or goes away. Only what was read is kept: a failed fetch is
 // tried again on the next build.
-import fs from 'node:fs';
-import path from 'node:path';
+import type { JsonStore } from '../shared/store';
 
 export type Entry = { code: string; fetchedAt: string };
 export type Entries = Record<string, Entry>;
 
-export function readCache(file: string): Entries {
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-}
-
-// Sorted by URL, so the committed file changes only where an entry does
-export function writeCache(file: string, entries: Entries) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const sorted = Object.fromEntries(Object.entries(entries).sort(([a], [b]) => a.localeCompare(b)));
-  fs.writeFileSync(file, JSON.stringify(sorted, null, 2) + '\n');
-}
-
-export function createCache({ file, now = () => new Date() }: { file: string; now?: () => Date }) {
+export function createCache({ store, now = () => new Date() }: { store: JsonStore<Entries>; now?: () => Date }) {
   let entries: Entries | undefined;
-  const load = () => (entries ??= readCache(file));
+  const load = () => (entries ??= store.read());
   // One fetch per URL even when several posts quote it at once.
   const pending = new Map<string, Promise<string | null>>();
 
@@ -37,7 +25,7 @@ export function createCache({ file, now = () => new Date() }: { file: string; no
           read().then((code) => {
             if (code !== null) {
               load()[url] = { code, fetchedAt: now().toISOString() };
-              writeCache(file, load());
+              store.write(load());
             }
             return code;
           }),

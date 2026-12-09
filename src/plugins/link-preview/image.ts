@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import type { ImageStore } from './cache';
 import type { Fetch } from './fetch';
 
 export type SavedImage = { file: string; width: number; height: number };
@@ -74,4 +75,13 @@ export async function saveImage(url: string, { dir, fetch: get = fetch, sleep = 
   const target = path.join(dir, file);
   if (!fs.existsSync(target)) fs.writeFileSync(target, data);
   return { file, width: info.width, height: info.height };
+}
+
+// The images saved in `dir`, for the plugin's `images` option.
+export function imageFiles(dir: string): ImageStore {
+  const abs = path.resolve(dir);
+  return {
+    has: (file) => fs.existsSync(path.join(abs, file)),
+    save: (url) => saveImage(url, { dir: abs }),
+  };
 }

@@ -10,7 +10,8 @@ import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkDirective from 'remark-directive';
 import { previewUrls } from '../src/plugins/link-preview/urls.ts';
-import { prune, readCache, unusedImages, writeCache } from '../src/plugins/link-preview/cache.ts';
+import { prune, unusedImages, type Entries } from '../src/plugins/link-preview/cache.ts';
+import { jsonFile } from '../src/plugins/shared/json-file.ts';
 
 const CACHE = '.cache/link-previews.json'; // as in astro.config.ts
 const IMAGES = 'public/link-previews'; // as in astro.config.ts
@@ -29,10 +30,11 @@ for (const post of posts) {
   for (const url of previewUrls(parser.parse(source))) used.add(url);
 }
 
-const { kept, removed } = prune(readCache(CACHE), used);
+const cache = jsonFile<Entries>(CACHE);
+const { kept, removed } = prune(cache.read(), used);
 console.log(`${posts.length} posts, ${used.size} card URLs; ${removed.length} unused in ${CACHE}${dryRun ? ' (dry run)' : ''}`);
 for (const url of removed) console.log(`  - ${url}`);
-if (!dryRun && removed.length) writeCache(CACHE, kept);
+if (!dryRun && removed.length) cache.write(kept);
 
 const images = unusedImages(kept, fs.existsSync(IMAGES) ? fs.readdirSync(IMAGES) : []);
 console.log(`${images.length} unused in ${IMAGES}`);

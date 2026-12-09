@@ -2,7 +2,7 @@
 // shows those lines of the file, numbered as in the file, under a one-line
 // header with the file's path linking to it and the ref (the line numbers say
 // which lines). The lines are read at build time and cached
-// (cache.ts); they go on as a plain code block, so the site's highlighting
+// (cache.ts, in the store passed as `cache`); they go on as a plain code block, so the site's highlighting
 // and code-block plugin apply. `lang=` overrides the language guessed from
 // the file name. A file that cannot be read stays a link; a URL that is not a
 // GitHub file, or lines past the end of the file, fail the build, naming the
@@ -16,15 +16,16 @@
 //     </div>
 //     <pre>…</pre>
 //   </div>
-import path from 'node:path';
-import { createCache } from './cache';
+import { memoryStore, type JsonStore } from '../shared/store';
+import { createCache, type Entries } from './cache';
 import { fetchText } from './fetch';
 import { languageOf, parseSource, selectLines, type Source } from './source';
 
 export type GitHubCodeOptions = {
-  /** where the lines are cached. Default ".cache/github-code.json" */
-  cacheFile?: string;
-  /** for tests: how to read a file's text */
+  /** where the lines are cached: jsonFile(".cache/github-code.json")
+   *  (shared/json-file.ts) in a build. Default: in memory only */
+  cache?: JsonStore<Entries>;
+  /** how to read a file's text. Default: fetch from raw.githubusercontent.com */
   fetchText?: (raw: string) => Promise<string | null>;
 };
 
@@ -69,7 +70,7 @@ function block(s: Source, code: string, lang: string) {
 const link = (url: string) => ({ type: 'paragraph', children: [{ type: 'link', url, children: [{ type: 'text', value: url }] }] });
 
 export default function remarkGitHubCode(options: GitHubCodeOptions = {}) {
-  const cache = createCache({ file: path.resolve(options.cacheFile ?? '.cache/github-code.json') });
+  const cache = createCache({ store: options.cache ?? memoryStore({}) });
   const get = options.fetchText ?? ((raw: string) => fetchText(raw));
 
   return async (tree: any, file: any) => {

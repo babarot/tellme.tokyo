@@ -1,0 +1,9 @@
+/* Only what the blog's page does not have: an error in place of the post */
+.preview-error {
+  font-size: 14px;
+  color: var(--c-muted, #737373);
+}
+.preview-error pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+}

@@ -53,6 +53,14 @@ describe('initToc', () => {
     expect(current()).toEqual(['b', 'b']);
   });
 
+  it('stops following the scroll when the function it returns is called', () => {
+    tops = { a: 500, b: 1200 };
+    const stop = initToc();
+    stop();
+    scroll({ a: 20, b: 700 });
+    expect(current()).toEqual([]);
+  });
+
   it('does nothing on a page without a table of contents', () => {
     document.body.innerHTML = '<h2 id="a">A</h2>';
     expect(() => initToc()).not.toThrow();

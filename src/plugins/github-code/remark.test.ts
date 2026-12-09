@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from '../shared/test-utils';
+import { jsonFile } from '../shared/json-file';
 import remarkGitHubCode from './remark';
 
 let dir: string;
@@ -17,7 +18,7 @@ const FILE = Array.from({ length: 12 }, (_, i) => `line ${i + 1}`).join('\n') + 
 const URL = 'https://github.com/o/r/blob/main/docs/a.md#L9-L11';
 
 const show = (source: string, fetchText: (raw: string) => Promise<string | null> = async () => FILE) =>
-  render(source, { remark: [[remarkGitHubCode, { cacheFile, fetchText }]], path: 'post.md' });
+  render(source, { remark: [[remarkGitHubCode, { cache: jsonFile(cacheFile), fetchText }]], path: 'post.md' });
 
 describe('remarkGitHubCode', () => {
   it('shows the lines under a header linking to the file, numbered from the first', async () => {

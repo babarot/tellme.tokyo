@@ -4,6 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from '../shared/test-utils';
+import { imageSize } from '../shared/image-file';
 import remarkGallery from './remark';
 
 let dir: string;
@@ -24,7 +25,7 @@ beforeAll(async () => {
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 const gallery = (body: string, options = {}) =>
-  render(`:::gallery\n${body}\n:::`, { remark: [[remarkGallery, options]], path: post });
+  render(`:::gallery\n${body}\n:::`, { remark: [[remarkGallery, { imageSize, ...options }]], path: post });
 
 describe('remarkGallery', () => {
   it('wraps each image in an item carrying its size, read from the file', async () => {
@@ -59,12 +60,12 @@ describe('remarkGallery', () => {
   });
 
   it('lets a directive attribute override the options', async () => {
-    const html = await render(':::gallery{rowHeight=200}\n![](wide.jpg)\n:::', { remark: [remarkGallery], path: post });
+    const html = await render(':::gallery{rowHeight=200}\n![](wide.jpg)\n:::', { remark: [[remarkGallery, { imageSize }]], path: post });
     expect(html).toContain('--gallery-row-height:200px;--gallery-gap:5px');
   });
 
   it('passes minRows on to the client, only when more than one row is asked for', async () => {
-    const html = await render(':::gallery{minRows=2}\n![](wide.jpg)\n:::', { remark: [remarkGallery], path: post });
+    const html = await render(':::gallery{minRows=2}\n![](wide.jpg)\n:::', { remark: [[remarkGallery, { imageSize }]], path: post });
     expect(html).toContain('data-min-rows="2"');
     expect(await gallery('![](wide.jpg)')).not.toContain('data-min-rows');
   });
@@ -75,7 +76,13 @@ describe('remarkGallery', () => {
   });
 
   it('leaves other directives and plain images alone', async () => {
-    const html = await render('![](wide.jpg)\n\n:::note\ntext\n:::', { remark: [remarkGallery], path: post });
+    const html = await render('![](wide.jpg)\n\n:::note\ntext\n:::', { remark: [[remarkGallery, { imageSize }]], path: post });
     expect(html).not.toContain('gallery');
+  });
+
+  it('lays every photo out as 3:2 without imageSize', async () => {
+    const html = await render(':::gallery\n![](tall.jpg)\n:::', { remark: [remarkGallery], path: post });
+    expect(html).toContain('style="--w:3;--h:2"');
+    expect(html).not.toContain('widths');
   });
 });

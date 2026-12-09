@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from '../shared/test-utils';
+import { jsonFile } from '../shared/json-file';
 import remarkLinkPreview from './remark';
 import type { SavedImage } from './image';
 import type { Preview } from './parse';
@@ -38,7 +39,7 @@ const card = (
   fetchPreview: (url: string) => Promise<Preview | null> = async (u) => full(u),
   gfm = false,
   saveImage: (url: string) => Promise<SavedImage | null> = saved,
-) => render(source, { remark: [[remarkLinkPreview, { cacheFile, imageDir, imageBase: '/lp/', fetchPreview, saveImage }]], gfm });
+) => render(source, { remark: [[remarkLinkPreview, { cache: jsonFile(cacheFile), images: { has: (f: string) => fs.existsSync(path.join(imageDir, f)), save: saveImage }, imageBase: '/lp/', fetchPreview }]], gfm });
 
 describe('remarkLinkPreview', () => {
   it('turns a paragraph that is only a URL into a card', async () => {
