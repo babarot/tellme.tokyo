@@ -1,0 +1,4 @@
+# Made by `wrangler types` (pnpm check)
+worker-configuration.d.ts
+# Local settings for `wrangler dev` (DEV_EMAIL)
+.dev.vars

@@ -1,0 +1,116 @@
+/* The editor's page. Colors are roles, as on the blog: the values are those
+   of the blog's "default" theme (src/styles/themes/default.css at the
+   repository root), copied because admin/ imports nothing from the blog. */
+
+/* The site name in the header. The file holds only the letters of
+   "don’t.tellme.tokyo" (fetched from Google Fonts with text=, as AGENTS.md says). */
+@font-face {
+  font-family: 'Sixtyfour';
+  src: url('./Sixtyfour-dont.tellme.tokyo.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --font-sans: '游ゴシック', YuGothic, 'Zen Kaku Gothic New', 'ヒラギノ角ゴ Pro', 'Hiragino Kaku Gothic Pro', 'メイリオ', Meiryo, sans-serif;
+  --font-mono: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', '游ゴシック', YuGothic, 'Hiragino Kaku Gothic Pro', monospace;
+
+  --c-page: #fff;
+  --c-ink: #262626;
+  --c-brand: #525252;
+  --c-heading: #171717;
+  --c-subtle: #a3a3a3;
+  --c-muted: #737373;
+  --c-line: #e5e5e5;
+  /* "don’t." in the header: Tokyo Tower red, as ".tokyo" in the blog's OG image */
+  --c-tower: #c8312f;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-page: #0a0a0a;
+    --c-ink: #e5e5e5;
+    --c-brand: #d4d4d4;
+    --c-heading: #f5f5f5;
+    --c-subtle: #a3a3a3;
+    --c-muted: #737373;
+    --c-line: #262626;
+    --c-tower: #ef5553;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--c-page);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the blog's column and header (src/layouts/Base.astro) */
+.wrap {
+  max-width: 42.5rem;
+  margin: 0 auto;
+  padding: 40px 16px 128px;
+}
+
+@media (min-width: 768px) {
+  .wrap {
+    padding-top: 64px;
+  }
+}
+
+header.site {
+  margin-bottom: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-brand);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.brand:hover {
+  opacity: 0.7;
+}
+
+.brand .icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.brand .icon .dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .brand .icon .light {
+    display: none;
+  }
+  .brand .icon .dark {
+    display: block;
+  }
+}
+
+.brand .name {
+  font-family: 'Sixtyfour', monospace;
+}
+
+.brand .dont {
+  color: var(--c-tower);
+}
+
+.placeholder {
+  color: var(--c-muted);
+  font-size: 14px;
+}

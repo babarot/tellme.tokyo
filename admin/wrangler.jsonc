@@ -1,0 +1,25 @@
+// The post editor at dont.tellme.tokyo, apart from the blog's Worker (the
+// repository root): the blog stays static files only, and this Worker failing
+// never takes the blog down. Workers Builds builds it from admin/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tellme-tokyo-admin",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  // The custom domain is the only way in: it sits behind Cloudflare Access.
+  // workers.dev and preview URLs would reach the Worker without Access.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "dont.tellme.tokyo", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Every request, the page's files too, goes through the Access check in
+    // src/worker.ts before anything is served
+    "run_worker_first": true
+  }
+  // Secrets, set on the Worker (not here, so a deploy never resets them):
+  //   ACCESS_TEAM_DOMAIN  the Access team domain, <team>.cloudflareaccess.com
+  //   ACCESS_AUD          the Application Audience (AUD) tag of the Access application
+  //   ALLOWED_EMAIL       the one address let in
+}

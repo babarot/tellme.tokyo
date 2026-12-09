@@ -1,0 +1,5 @@
+# admin/ is its own pnpm project, apart from the blog at the repository root:
+# Workers Builds builds it from this folder, and the blog's install leaves it alone.
+allowBuilds:
+  esbuild: true
+  workerd: true
