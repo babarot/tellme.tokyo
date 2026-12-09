@@ -120,7 +120,9 @@ async function showEditor(path: string) {
         ? `<strong>保存していない下書きがあるが、そのあと GitHub 側でこの記事が変更されている。</strong>復元してそのまま保存すると競合になる。`
         : `保存していない下書きがある（${at}）。`,
       [
-        ['復元する', () => (setText(s.view!, draft.text), banner())],
+        // the draft's sha comes back with it: a save then fails with 409 when
+        // GitHub changed since the draft was made, as the banner says
+        ['復元する', () => ((s.file = { ...s.file, sha: draft.sha }), setText(s.view!, draft.text), banner())],
         ['捨てる', () => (dropDraft(path), banner())],
       ],
     );
