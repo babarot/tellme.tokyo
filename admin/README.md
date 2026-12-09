@@ -28,6 +28,7 @@ No Access stands in front of `wrangler dev`, so `DEV_EMAIL` lets requests in, an
 Once, by hand:
 
 1. Zero Trust > Access > Applications: a self-hosted application for `dont.tellme.tokyo`, with a policy that allows only the author's address (one-time PIN by email). Note its Application Audience (AUD) tag.
-2. Workers Builds: a new Worker project on this repository, with root directory `admin`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, build watch paths `admin/*`, and builds for non-production branches off (there are no preview URLs to build for). The first deploy adds `dont.tellme.tokyo` as the Worker's custom domain (`routes` in `wrangler.jsonc`); until the secrets are set it answers 404 to everyone.
-3. The Worker's secrets (Settings > Variables and Secrets, as Secret): `ACCESS_TEAM_DOMAIN` (`<team>.cloudflareaccess.com`), `ACCESS_AUD`, `ALLOWED_EMAIL`. Secrets, not plain variables, so a deploy never resets them.
-4. The blog's Workers Builds project: exclude `admin/*` from its build watch paths, so a change here does not rebuild the blog.
+2. Deploy once from here, `pnpm build && pnpm exec wrangler deploy`, since a build configuration can only be attached to a Worker that exists. This adds `dont.tellme.tokyo` as the Worker's custom domain (`routes` in `wrangler.jsonc`); until the secrets are set it answers 404 to everyone.
+3. Workers Builds: connect the Worker to this repository, with root directory `admin`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, build watch paths `admin/*`, and builds for non-production branches off (there are no preview URLs to build for).
+4. The Worker's secrets (Settings > Variables and Secrets, as Secret): `ACCESS_TEAM_DOMAIN` (`<team>.cloudflareaccess.com`), `ACCESS_AUD`, `ALLOWED_EMAIL`. Secrets, not plain variables, so a deploy never resets them.
+5. The blog's Workers Builds project: exclude `admin/*` from its build watch paths, so a change here does not rebuild the blog.
