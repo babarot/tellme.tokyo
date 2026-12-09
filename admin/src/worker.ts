@@ -2,6 +2,7 @@ import { accessConfig, verifyAccess } from './access';
 import { assetTags, blogFile, framePage, isBlogFile, previewPage } from './api/frame';
 import { GitHubError, createPost, getPost, isPostPath, listPosts, postIn, savePost, type Repo } from './api/github';
 import { newPostText, postPath, SLUG, today } from './api/new-post';
+import { fromOwnPage } from './api/same-origin';
 import { fetchPreview } from '../../src/plugins/link-preview/fetch';
 
 type Bindings = {
@@ -45,6 +46,8 @@ async function route(request: Request, url: URL, env: Bindings): Promise<Respons
 }
 
 async function api(request: Request, url: URL, env: Bindings): Promise<Response> {
+  // a write is a commit to main, which deploys: only from the editor's page
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !fromOwnPage(request)) return json({ error: 'not from this page' }, 403);
   const repo = repoOf(env);
   switch (`${request.method} ${url.pathname}`) {
     case 'GET /api/posts':
