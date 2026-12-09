@@ -1,6 +1,6 @@
 // :::gallery → a justified gallery: photos keep their aspect ratio and fill
 // each row, with rows about `rowHeight` tall (like justifiedGallery).
-import { eachContainer, element, imageSize, imagesIn } from '../shared/directive';
+import { eachContainer, element, imagesIn, type ImageSize } from '../shared/directive';
 import { thumbnailSizes, thumbnailWidths } from './thumbnails';
 
 export type GalleryOptions = {
@@ -14,10 +14,13 @@ export type GalleryOptions = {
   minRows?: number;
   /** widths of the smaller copies to make of each photo; see thumbnails.ts */
   thumbnailWidths?: number[];
+  /** how to read a photo's size (shared/image-file.ts in a build). Without it,
+   *  every photo is laid out as 3:2 and gets no smaller copies */
+  imageSize?: ImageSize;
 };
 
 export default function remarkGallery(options: GalleryOptions = {}) {
-  const { name = 'gallery', rowHeight = 150, gap = 5, minRows = 1, thumbnailWidths: candidates } = options;
+  const { name = 'gallery', rowHeight = 150, gap = 5, minRows = 1, thumbnailWidths: candidates, imageSize } = options;
 
   return async (tree: any, file: any) => {
     await eachContainer(tree, name, async (node) => {
@@ -26,7 +29,7 @@ export default function remarkGallery(options: GalleryOptions = {}) {
       const rows = Number(attrs.minRows ?? minRows);
       const items = await Promise.all(
         imagesIn(node).map(async (img) => {
-          const known = await imageSize(img.url, file.path);
+          const known = await imageSize?.(img.url, file.path);
           const size = known ?? { width: 3, height: 2 };
           // A photo in the post's folder (one whose size could be read) gets
           // smaller copies: Astro passes an image's properties to getImage(),

@@ -10,7 +10,7 @@
 //
 // An image's title, ![alt](src "caption"), is shown under the frame while its
 // slide is active.
-import { eachContainer, edgeColor, element, imagesIn } from '../shared/directive';
+import { eachContainer, element, imagesIn, type EdgeColor } from '../shared/directive';
 
 export type CarouselOptions = {
   /** directive name, default "carousel" */
@@ -27,6 +27,9 @@ export type CarouselOptions = {
   fit?: 'cover' | 'contain';
   /** what fills the bands fit=contain leaves: "none" (the placeholder) or "edge" (each photo's edge color). Default "none" */
   backdrop?: 'none' | 'edge';
+  /** how to read a photo's edge color for backdrop=edge (shared/image-file.ts
+   *  in a build). Without it, backdrop=edge leaves the placeholder */
+  edgeColor?: EdgeColor;
   /** accessible names of the buttons; {n} is the photo's number. Japanese by default */
   labels?: { prev?: string; next?: string; slide?: string };
 };
@@ -48,7 +51,7 @@ const raw = (tagName: string, properties: Record<string, unknown>, hChildren: an
 });
 
 export default function remarkCarousel(options: CarouselOptions = {}) {
-  const { name = 'carousel', interval = 7000, autoplay = true, ratio = '16/9', indicator = 'dot', fit = 'cover', backdrop = 'none' } = options;
+  const { name = 'carousel', interval = 7000, autoplay = true, ratio = '16/9', indicator = 'dot', fit = 'cover', backdrop = 'none', edgeColor } = options;
   const labels = { ...DEFAULT_LABELS, ...options.labels };
 
   return async (tree: any, file: any) => {
@@ -59,7 +62,7 @@ export default function remarkCarousel(options: CarouselOptions = {}) {
       // the caption replaces the title, which would otherwise show as a tooltip
       for (const img of images) img.title = null;
       const backdrops = await Promise.all(
-        images.map((img) => ((attrs.backdrop ?? backdrop) === 'edge' ? edgeColor(img.url, file.path) : undefined)),
+        images.map((img) => ((attrs.backdrop ?? backdrop) === 'edge' ? edgeColor?.(img.url, file.path) : undefined)),
       );
       const slides = images.map((img, i) =>
         element(

@@ -22,7 +22,7 @@ another Astro (or any unified) project as is.
 | `figure-caption` | `![alt](src "caption")` alone in a paragraph (or wrapped in a link) becomes a figure with a caption | rehype |
 | `footnote-labels` | renames the footnote section's heading and the back links' accessible name, for files that need other labels than remark-rehype's (a post in another language) | rehype |
 | `directive-fallback` | turns directives nothing handled back into their text (`ratio:16` stays as written) | remark |
-| `shared` | helpers shared by the plugins: directives, swipe, tests | |
+| `shared` | helpers shared by the plugins: directives, swipe, tests; `image-file.ts` reads a post's images with sharp for gallery's `imageSize` and carousel's `edgeColor` (a build passes them; nothing in a plugin imports Node, so the plugins also run in a browser) | |
 
 ## Parts
 

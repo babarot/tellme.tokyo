@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import remarkDirective from 'remark-directive';
 import remarkGallery from './src/plugins/gallery/remark';
 import remarkCarousel from './src/plugins/carousel/remark';
+import { edgeColor, imageSize } from './src/plugins/shared/image-file';
 import remarkImg from './src/plugins/img/remark';
 import remarkEmbed from './src/plugins/embed/remark';
 import remarkGitHubCode from './src/plugins/github-code/remark';
@@ -34,10 +35,10 @@ export default defineConfig({
       // is in English; src/lib/i18n.ts).
       remarkPlugins: [
         remarkDirective,
-        [remarkGallery, { rowHeight: 150, gap: 5 }],
+        [remarkGallery, { rowHeight: 150, gap: 5, imageSize }],
         perLang(remarkCarousel, {
-          ja: { interval: 7000, ratio: '16/9', indicator: 'dot', labels: labels.ja.carousel },
-          en: { interval: 7000, ratio: '16/9', indicator: 'dot', labels: labels.en.carousel },
+          ja: { interval: 7000, ratio: '16/9', indicator: 'dot', labels: labels.ja.carousel, edgeColor },
+          en: { interval: 7000, ratio: '16/9', indicator: 'dot', labels: labels.en.carousel, edgeColor },
         }),
         remarkImg,
         remarkEmbed,
