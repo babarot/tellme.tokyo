@@ -35,6 +35,8 @@
   --c-hidden: #be123c;
   /* the editor's own: an error */
   --c-danger: #be123c;
+  --c-link-line: #d4d4d4;
+  --c-quote: #525252;
   /* "don’t." in the header: Tokyo Tower red, as ".tokyo" in the blog's OG image */
   --c-tower: #c8312f;
   color-scheme: light dark;
@@ -59,6 +61,8 @@
     --c-draft: #fbbf24;
     --c-hidden: #fb7185;
     --c-danger: #fb7185;
+    --c-link-line: #525252;
+    --c-quote: #a3a3a3;
     --c-tower: #ef5553;
   }
 }
@@ -583,4 +587,90 @@ body.editing main {
 }
 .tok-quote {
   color: var(--c-muted);
+}
+
+/* the live preview (live.ts): the blog's article (src/styles/global.css
+   .article), on the lines the cursor is not on; a line keeps its size when
+   the cursor comes to it, only the marks come back */
+.cm-live-h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--c-heading);
+  border-bottom: 1px solid var(--c-line);
+  padding-top: 0.6em;
+}
+.cm-live-h3,
+.cm-live-h4,
+.cm-live-h5,
+.cm-live-h6 {
+  font-weight: 600;
+  color: var(--c-heading);
+  padding-top: 0.4em;
+}
+.cm-live-title {
+  color: var(--c-subtle);
+}
+.cm-live-h2 .tok-heading,
+.cm-live-h3 .tok-heading,
+.cm-live-h4 .tok-heading,
+.cm-live-h5 .tok-heading,
+.cm-live-h6 .tok-heading {
+  font-weight: inherit;
+  color: inherit;
+}
+.cm-live-title .tok-heading {
+  color: inherit;
+}
+.cm-live-strong,
+.cm-live-strong .tok-strong {
+  font-weight: 600;
+  color: var(--c-heading);
+}
+.cm-live-em {
+  font-style: italic;
+}
+.cm-live-strike {
+  text-decoration: line-through;
+}
+.cm-live-code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--c-code-bg);
+  border-radius: 4px;
+  padding: 0.1em 0.25em;
+}
+.cm-live-code .tok-monospace {
+  background: none;
+  font-size: inherit;
+}
+.cm-live-link,
+.cm-live-link .tok-link {
+  color: var(--c-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--c-link-line);
+}
+.cm-live-quote {
+  color: var(--c-quote);
+  border-left: 3px solid var(--c-line-strong);
+  padding-left: 1em !important;
+}
+.cm-live-quote .tok-quote {
+  color: inherit;
+}
+.cm-live-codeblock {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--c-code-bg);
+}
+.cm-live-table {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.cm-live-table .tok-heading {
+  font-weight: inherit;
+  color: inherit;
+}
+.cm-live-bullet {
+  color: var(--c-subtle);
 }
