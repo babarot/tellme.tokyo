@@ -22,3 +22,6 @@ export const listPosts = () => call<{ branch: string; posts: PostEntry[] }>('/ap
 export const getPost = (path: string) => call<PostFile>(`/api/post?path=${encodeURIComponent(path)}`);
 export const savePost = (body: { path: string; text: string; sha: string; message: string }) =>
   call<Saved>('/api/post', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export const postIn = (year: string, slug: string) => call<{ existing: string | null }>(`/api/new-post?year=${encodeURIComponent(year)}&slug=${encodeURIComponent(slug)}`);
+export const createPost = (body: { year: string; slug: string; title: string; message: string }) =>
+  call<Saved & { path: string }>('/api/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

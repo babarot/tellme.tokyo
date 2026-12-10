@@ -83,6 +83,34 @@ export async function savePost(repo: Repo, file: PostFile, message: string): Pro
   return { sha: data.content.sha, commit: data.commit.sha };
 }
 
+// The post already in a folder, if any: Astro takes index.md and index.mdx
+// as the same post (src/content.config.ts), so either one takes the folder
+export async function postIn(repo: Repo, dir: string): Promise<string | null> {
+  try {
+    const entries = (await call(repo, `${contents(repo, dir)}?ref=${encodeURIComponent(repo.branch)}`)) as { name: string }[];
+    return (Array.isArray(entries) ? entries : []).find((e) => e.name === 'index.md' || e.name === 'index.mdx')?.name ?? null;
+  } catch (e) {
+    if (e instanceof GitHubError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+// Creates a post as one commit on the branch. Sent without a sha, so GitHub
+// refuses (422) when the file is there by then, and nothing is overwritten.
+export async function createPost(repo: Repo, path: string, text: string, message: string): Promise<{ sha: string; commit: string }> {
+  const dir = path.replace(/\/[^/]+$/, '');
+  const existing = await postIn(repo, dir);
+  if (existing) throw new GitHubError(409, `${dir}/${existing} is there already`);
+  const body = JSON.stringify({ message, content: encodeBase64(text), branch: repo.branch });
+  try {
+    const data = await call(repo, contents(repo, path), { method: 'PUT', body });
+    return { sha: data.content.sha, commit: data.commit.sha };
+  } catch (e) {
+    if (e instanceof GitHubError && e.status === 422) throw new GitHubError(409, `${path} is there already`);
+    throw e;
+  }
+}
+
 function decodeBase64(b64: string): string {
   const bin = atob(b64.replace(/\s/g, ''));
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));

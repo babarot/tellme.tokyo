@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GitHubError, getPost, isPostPath, listPosts, savePost, type Repo } from './github';
+import { GitHubError, createPost, getPost, isPostPath, listPosts, postIn, savePost, type Repo } from './github';
 
 type Call = { url: string; init?: RequestInit };
 
@@ -80,5 +80,32 @@ describe('savePost', () => {
     const saving = savePost(r, { path: 'content/post/2026/a/index.md', text: 'x', sha: 'old' }, 'm');
     await expect(saving).rejects.toBeInstanceOf(GitHubError);
     await expect(saving).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe('postIn', () => {
+  it('names the post a folder has, either source', async () => {
+    expect(await postIn(repo(() => json([{ name: 'a.png' }, { name: 'index.md' }])), 'content/post/2014/enhancd')).toBe('index.md');
+    expect(await postIn(repo(() => json([{ name: 'index.mdx' }])), 'content/post/2026/a')).toBe('index.mdx');
+    expect(await postIn(repo(() => json({ message: 'Not Found' }, 404)), 'content/post/2026/new')).toBeNull();
+  });
+});
+
+describe('createPost', () => {
+  it('commits a new file without a sha', async () => {
+    const r = repo(({ init }) => (init?.method === 'PUT' ? json({ content: { sha: 'blob' }, commit: { sha: 'c0ffee' } }) : json({ message: 'Not Found' }, 404)));
+    expect(await createPost(r, 'content/post/2026/a/index.mdx', 'x', 'Add the post a')).toEqual({ sha: 'blob', commit: 'c0ffee' });
+    expect(JSON.parse(String(r.calls[1].init!.body))).toEqual({ message: 'Add the post a', content: b64('x'), branch: 'main' });
+  });
+
+  it('refuses a folder that has a post, as index.md or index.mdx', async () => {
+    const r = repo(() => json([{ name: 'index.md' }]));
+    await expect(createPost(r, 'content/post/2014/enhancd/index.mdx', 'x', 'm')).rejects.toMatchObject({ status: 409 });
+    expect(r.calls.every((c) => c.init?.method !== 'PUT')).toBe(true);
+  });
+
+  it('refuses when the file appeared between the check and the write', async () => {
+    const r = repo(({ init }) => (init?.method === 'PUT' ? json({ message: 'sha wasn\'t supplied' }, 422) : json({ message: 'Not Found' }, 404)));
+    await expect(createPost(r, 'content/post/2026/a/index.mdx', 'x', 'm')).rejects.toMatchObject({ status: 409 });
   });
 });
