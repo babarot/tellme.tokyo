@@ -97,6 +97,30 @@ https://babarot.me/gh-desk/
 
 一覧や詳細を見るだけでなく、コメント、行コメント付きのレビュー、通知を受信箱として読むこと、複数の issue や PR へのまとめての操作まで、ブラウザからできる。Claude Code や Copilot CLI に言葉で頼むこともできて、AI が操作を提案し、それを確かめてから自分で実行する。gh-desk が TUI で PR を速く捌くためのものなのに対して、こちらは issue も含めて、ターミナルのない場所から GitHub を扱うためのもの。
 
+## claude-markdown-preview
+
+[claude-markdown-preview](https://github.com/babarot/claude-markdown-preview) は、Markdown のファイルを Claude Code のチャットの横のペインに表示する mod（Claude Code の画面に手を入れられるプラグイン）。
+
+Rex では、リモートのマシンの localhost で開いたページも、`rex open` で手元に転送して開ける。Markdown なら、リモートで [gh markdown-preview](https://github.com/yusukebe/gh-markdown-preview) を動かして、そのページを手元のブラウザで見ることもできる。claude-markdown-preview は、こうした転送の仕組みに頼らずに Markdown を読めるように作った mod。Claude Code の中に表示するので、ブラウザもポートも使わない。
+
+ファイルが書き換わるたびに表示し直すので、Claude に書かせている issue や PR の本文、計画を、書きながらプレビューできて便利。プロンプトでファイル名を出すか、Claude に見せてと頼めばペインが開く。12月11日に作って、その日のうちに v0.1.0 を出した。
+
+:::img{scheme=light}
+![Claude Code のチャットの横に、Markdown のプレビューを並べる](https://gazo.dev/assets/a0a1b324-b59a-413f-8750-11dd18827023.png)
+:::
+
+:::img{scheme=dark}
+![Claude Code のチャットの横に、Markdown のプレビューを並べる](https://gazo.dev/assets/14333d09-9786-421e-99f8-c02d53733aaf.png)
+:::
+
+## rex-workspaces
+
+[rex-workspaces](https://github.com/babarot/rex-workspaces) は、Rex のプラグイン。Git のリポジトリごとに Rex のセッションを作り、その中で worktree ごとにタブを開く。
+
+エージェントに作業を頼むときは、作業ごとに worktree を切っている。⌃⌘N で worktree を作ると、Claude Code とシェルが並んだタブが開く。タブを閉じれば worktree も消えるが、消すのは作業がすべて Git のどこかに残っているときだけ。コミットしていない変更や、ほかのブランチに載っていないコミット、中で動いているプロセスがあれば、worktree を残して理由を通知する。12月12日に作り始めて、13日に v0.1.0 を出した。
+
+![⌘N でリポジトリをセッションとして開き、⌃⌘N で worktree をタブに開く](https://gazo.dev/assets/998eb748-b7e7-4812-8fee-d99fefc892c5.gif)
+
 ## gomi
 
 [gomi](https://github.com/babarot/gomi) は、`rm` の代わりにファイルをゴミ箱に移す CLI。昔から作っているものだが、今年は v1.6.2 から v1.14.0 まで14回リリースした。
