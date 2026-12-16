@@ -201,6 +201,20 @@
       "height": 200
     }
   },
+  "https://flaviocopes.com/rex-vs-herdr/": {
+    "url": "https://flaviocopes.com/rex-vs-herdr/",
+    "title": "Rex vs Herdr: comparing two terminal servers for coding agents",
+    "description": "Compare Rex and Herdr for running coding agents: client-server architecture, desktop and mobile apps, OSC 7501 status, session resume, CLI automation, customization, and remote servers.",
+    "image": "https://images.flaviocopes.com/rex-vs-herdr/og.jpg?v=5a419a43",
+    "icon": "https://flaviocopes.com/img/favicon-96x96.png",
+    "siteName": "flaviocopes.com",
+    "fetchedAt": "2026-12-13T23:20:04.556Z",
+    "localImage": {
+      "file": "1e4faf90a4b9ab154fc6263596ddaa7573de69708e5fb59bfe1071e7c881805d.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
   "https://gihyo.jp/magazine/SD/archive/2019/201909": {
     "url": "https://gihyo.jp/magazine/SD/archive/2019/201909",
     "title": "Software Design 2019年9月号 | 技術評論社",

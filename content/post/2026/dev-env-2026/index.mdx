@@ -1,0 +1,160 @@
+---
+title: 開発環境 2026
+date: 2026-12-14
+slug: dev-env-2026
+description: ""
+draft: true
+hidden: false
+toc: true
+tags: []
+---
+
+[2026年に作ったもの](/post/2026/12/06/made-in-2026/)では、今年作ったツールについて書いた。どれも作業の中で困ったことを片付けるために作ったもので、そのぶん開発環境もかなり変わった。年の瀬なので、こちらもまとめておく。
+
+# 今の開発環境
+
+12月時点では、だいたいこういう構成で開発している。
+
+<Partial name="setup" />
+
+## 仕事道具
+
+{/* TODO: 仕事の Mac の機種、キーボード、マウス、モニター、ランチャーを書く */}
+
+まずは、dotfiles では管理していないものから。
+
+- Mac: 個人は MacBook Pro（M2 Pro、メモリ 32GB）。仕事の Mac は TODO
+- キーボードとマウス: TODO（個人の Mac には Logi Options+ が入っている）
+- 日本語入力: Google 日本語入力
+- ブラウザ: Google Chrome
+- フォント: ターミナルは Menlo と ヒラギノ角ゴ
+- メモ: Markdown は Gist、HTML は drop
+- そのほか: 1Password、CleanShot、PopClip、メニューバーの整理に CapyBar。仕事の Mac では Rectangle で窓を並べ、Slack と Zoom を使っている
+
+メモは Obsidian をやめた。自分で Markdown を書くことがもうほとんどなく、メモも AI に書いてもらっている。しかも、書いてもらうものの7割くらいは HTML になった。今は Markdown を Gist に、HTML を自作の [drop](https://github.com/babarot/drop) に置いている。HTML 版の Obsidian のようなものがあればほしい。
+
+## パッケージ管理
+
+個人と仕事の Mac の2台を、[dotfiles](https://github.com/babarot/dotfiles) の1つの flake で管理している。ツールは `nix/home-manager/tools/` に1ツール1ファイルで書いていて、インストールとエイリアスや環境変数、エージェント向けのスキルまで同じファイルに入れる。自作のツールも `go install` や自前の tap では入れず、GoReleaser から nur-packages に出して Nix で入れている。
+
+Homebrew もまだ使っているが、Homebrew 自体を nix-homebrew で入れて、cask は nix-darwin で宣言したものだけを入れる。宣言にない cask は switch のときに消えるので、試しに `brew install` したものがいつまでも残ることもない。このあたりは[以前の記事](/post/2026/10/17/nix-dotfiles-dependencies/)に書いた。
+
+## シェル
+
+zsh は、起動したらまず AI が使っているものとして扱い、人間だと判定できたときだけ人間向けの設定を読み込む。AI のシェルでは `cp` は `cp` のままで、`EDITOR` は `true` にしている。例外は `rm` で、AI にも gomi を使わせている。詳しくは [dotfiles を AI agent のために作り変えた](/post/2026/10/01/ai-agent-first-dotfiles/)に書いた。
+
+人間用の方は、履歴の検索を自作の zhist に、プロンプトを zsh-mini-prompt に替えた。fzf-tab はやめて、zsh の menu select に戻している。
+
+## ターミナル
+
+いちばん変わったのがここ。7月に tmux をやめて Ghostty と Herdr に移り、11月からは Rex への移行を進めている。
+
+### Ghostty と Herdr
+
+[Herdr](https://herdr.dev/) は、コーディングエージェントを動かすためのターミナルマルチプレクサ。Ghostty の中で動かしている。作業ごとに space を作ると worktree ができて、その中で Claude Code が起動する。space を消せば worktree も消えて、Claude Code も閉じる。worktree のことを考えずに worktree を使えるのがとてもよくて、エージェントに作業を並べて頼めるようになった。体感では、生産性が本当に10倍くらいになった。
+
+space を開くと、Claude Code、その横に diff を見る herdr-reviewr、下に shell が並ぶようにしている。prefix は tmux のときと同じ `ctrl+s` にして、手が覚えているキーはそのまま持ってきた。足りないところは fork にパッチを当てていて、名前を付けた space にもブランチと worktree を出す、通知を読むまで消さない、といった変更を入れている。
+
+### Rex に移行中
+
+それでも今は、[Rex](https://www.superlogical.com/rex/docs/) に移ろうとしている。いちばんの理由は、モバイルから使いやすいこと。Rex は Tailscale を組み込んでいて、家の Mac で動かしている session を、iPhone からそのまま開いて続きができる。Mac から別の Mac の session も開けるので、MacBook から Mac mini の session を触る、みたいなこともできる。iPad mini も買ったので、出先ではもう PC がいらない。これまでも Blink のようなモバイルのターミナルを使って、外から開発する方法をいろいろ試してきたが、モバイルのターミナルは Rex がファイナルアンサーだった。
+
+もう1つうれしいのが、ターミナルのサーバーを再起動しても、中で動いていたプログラムまで元に戻ること。Rex は、開発元の Superlogical が仕様を公開している2つのエスケープシーケンスに対応している。
+
+- OSC 7501（Program Status）: プログラムが、自分の状態（作業中、完了、確認待ちなど）をターミナルに知らせる
+- OSC 7577（Program Resume）: プログラムが、自分を再開するためのコマンドをターミナルに伝えておく
+
+Claude Code の場合は、Rex の hook が `claude --resume <セッションの ID>` を伝えておくので、サーバーを再起動すると、セッションの続きから Claude Code が起動し直される。ターミナルの側は Claude Code のことを知らなくてよく、このプロトコルに対応したプログラムなら同じように再開できる。Herdr も12月に OSC 7501 に対応した。
+
+Rex には `rex` という CLI もあって、session やタブ、pane の操作から、ポートの転送、ファイルのコピーまでコマンドでできる。`rex skill setup` を実行すると、Claude Code や Codex に Rex の使い方を教えるスキルと、セッションの始めにどの Rex の pane で動いているかを伝える hook が入る。なので、Claude Code は最初から Rex に詳しい状態で起動して、自分でタブを開いたり、ほかの pane の出力を読んだりできる。スキルの中身は rex CLI が出力するので、Rex を更新すればスキルも新しくなる。
+
+中でも便利なのが `rex open`。URL やファイルを、Rex のアプリが動いている側の端末で開く。localhost の URL なら先にポートを転送してくれるので、Mac で動かしている dev server のページも、iPhone や別の Mac のブラウザでそのまま見られる。ファイルを渡せば、相手の端末に送ってデフォルトのアプリで開く。この記事のレビューも、個人の Mac で動かした dev server と crit のページを、`rex open` で仕事の Mac に転送して開いている。Claude Code には、ページを見せるときは `rex open` を使うようにルールで書いているので、「見せて」と頼めば、そのとき見ている端末にページが開く。
+
+ただ、worktree の扱いは Herdr のほうが上。Herdr は worktree を機能として持っているが、Rex にはそれがない。12月の初めに、X にこう書いた。
+
+::tweet{id=2129051786078286316 user=b4b4r07 layout=quote}
+
+Rex の開発者からは、スクリプトと UI をカスタマイズする仕組みで同じことができる、と返信をもらった。同じことで迷っている人や、自分で作って Rex に移ったという人もいた。そこで自分も [rex-workspaces](https://github.com/babarot/rex-workspaces) というプラグインを作った。リポジトリごとに session を作り、⌃⌘N で worktree を作ると、Claude Code と shell が並んだタブが開く。タブを閉じると、作業がすべて Git に残っている場合だけ worktree も消える。
+
+Herdr と Rex の違いは、以下の記事が詳しかった。
+
+https://flaviocopes.com/rex-vs-herdr/
+
+今は、長く続く作業とレビューは Herdr、1回で終わる作業と外からの作業は Rex、と使い分けている。worktree の問題が片付けば、Rex に移しきりたい。
+
+## コーディングエージェント
+
+コードを書いてもらうのは、ほぼ Claude Code。設定は dotfiles の `home/.claude/` に置いて2台で共有していて、モデルは固定せずにデフォルトのまま使っている。
+
+Codex と GitHub Copilot CLI は、主にレビューで使う。計画や実装が終わったら Claude Code とは別のエージェントに読ませる、と CLAUDE.md に書いていて、ふだんは Codex に read-only で見てもらう。仕事の Mac で Codex が使えないときは Copilot CLI に頼む。設計が大きく分かれるような変更のときだけ、もっと強いモデルにレビューさせる。同じモデルに読ませると同じところを見落としやすいので、レビューは別のエージェントに頼むようにしている。
+
+スキルもかなり増えた。ブログや issue、PR を自分の文体で書くための writing 系のスキル、長い作業の計画を Gist で管理する [gist-plan](/post/2026/12/05/gist-plan/)、セッションを閉じる前にやり残しを探す anything-else など。公開してよいものは dotfiles の `home/skills/` に、仕事や文体に関わるものは private な agent-skills に置いていて、どちらも Nix で Claude Code と Codex の両方に配っている。
+
+## エディタとレビュー
+
+エディタは Neovim のまま。ただ、自分でコードを書くことが減ったので、開くのはほとんど読むときになった。9月に一度大掃除をして、mason と nvim-treesitter をやめ、LSP のサーバーとパーサーは Nix から入れるようにした。Neovim 本体で足りるようになったプラグイン（wilder.nvim、diffview.nvim など）も外している。claudecode.nvim を入れて、Herdr の pane の中の Claude Code と Neovim をつないでいる。
+
+代わりに増えたのが、レビューのためのツール。いくつか試したが、今使っているのは herdr-reviewr と crit の2つ。
+
+herdr-reviewr は、Claude Code の横の pane に出しっぱなしにしている。左に変更のあるファイル、右に diff が出る。レビューの内容をそのまま Herdr のエージェントに送れるのが売りだが、そういう使い方はしておらず、git status の代わりとして使っている。コミットしていない変更が残っていないかを、一目で確かめられるのが便利。
+
+::tweet{id=2105225009363128796 user=b4b4r07}
+
+エージェントに指摘しながら直してもらうときは、[crit](https://github.com/tomasz-tomczyk/crit) を使う。AI が書いた HTML や Markdown のレビューにも使っていて、crit live なら表示されたページに直接コメントできる。AI に適当な Web サーバーを立てて HTML を配信してもらえば、見た目のままの HTML にコメントを付けられる。この記事も、crit live で dev server のページにコメントを付けながら直した。
+
+# 1年の振り返り
+
+dotfiles のコミット数を月ごとに数えると、今年の動きがよくわかる。
+
+| 月 | コミット数 |
+|---|---|
+| 1〜8月 | 8 |
+| 9月 | 171 |
+| 10月 | 241 |
+| 11月 | 58 |
+| 12月（14日まで） | 71 |
+
+{/* TODO: 1〜8月の環境（tmux + Ghostty、afx + Homebrew）と、仕事の Mac で cmux を使っていた時期を確認する */}
+
+## 1〜8月: AI は使っていたが、環境はそのまま
+
+年の前半は、dotfiles をほとんど触っていない。tmux と Ghostty、afx と Homebrew という、ここ数年と同じ構成。Claude Code はもう使っていたが、ターミナルの中で動くツールが1つ増えただけで、環境は人間が使うためのものだった。7月に tmux から Herdr に移ったが、dotfiles にはまだ入れていなかった。
+
+## 9月: AI が使う前提で作り直した
+
+9月の終わりに、まとめて作り直した。9月26日から28日の3日間で89コミットあって、afx と Brewfile をやめて Nix に移し、Herdr も dotfiles で管理するようにして、Neovim のプラグインを片付けた。Zed も2台に入れて Claude Code を中で動かしてみたが、同じ日のうちにやめている。編集は Herdr の中の Neovim で足りた。
+
+きっかけは、[以前の記事](/post/2026/10/01/ai-agent-first-dotfiles/)にも書いたとおり、ターミナルでコマンドを打っているのがほとんど AI になっていたこと。使っているのは AI なのに、設定は人間のためのままだったので、AI が困らないようにシェルから直していった。
+
+## 10月: エージェントを並べて動かす
+
+10月がいちばんコミットが多い。ほとんどが Herdr まわりで、worktree ごとに space を開いて、複数のエージェントに別々の作業を並べて頼むようになった。そうなると、どのエージェントがどのブランチで何をしているかを見失いやすいので、Herdr にパッチを当ててサイドバーの表示を足したり、閉じた worktree を片付けるスクリプトを書いたりした。スマホから Cloudflare 経由でエージェントの承認や返事ができる herdr-remote を作ったのもこの月。
+
+スキルが一気に増えたのもここ。文体のスキル、gist-plan、HTML で解説を書かせる teach-me などを入れた。Codex（仕事の Mac では Copilot CLI も）を入れて、レビューを別のエージェントに頼む流れを CLAUDE.md に書いたのも10月だった。
+
+## 11〜12月: Mac の前にいなくても進められるように
+
+11月は落ち着いていて、細かい調整が多い。zhist を作って履歴の検索を替えたのと、仕事の Mac にしか入れていなかった Copilot CLI を個人の Mac にも入れたくらい。
+
+11月からは Rex も使い始めた。Herdr でも herdr-remote でスマホから承認や返事はできたが、できるのはエージェントの様子を見て答えるところまでで、新しく作業を頼むには家の Mac の前に座る必要があった。Rex なら iPhone から同じ session を開いて、そのまま指示を出せる。Mac を家に置いたまま開発できるようになったのは、今年いちばん大きな変化かもしれない。
+
+## AI で開発環境はどう変わったか
+
+1年を通して見ると、AI が入ってきて開発環境が変わったところは、大きく3つあると思う。
+
+1つ目は、環境を使うのが自分ではなくなったこと。コマンドを打つのも、ツールを入れるのも、dotfiles をいじるのも、今はほとんど AI がやっている。シェルを AI 向けにし、ツールとその使い方（スキル）を一緒に Nix で入れるようにしたのは、AI がこの環境で迷わず動けるようにするためだった。
+
+2つ目は、作業の単位が worktree になったこと。1つのリポジトリで複数のエージェントに別々の作業を頼むので、作業ごとに worktree を切って、それぞれを Herdr の space や Rex のタブで開く。ターミナルを選ぶ基準も、画面の分割のしやすさより、worktree とエージェントの管理のしやすさに変わった。
+
+3つ目は、自分の仕事がレビューになったこと。[以前の記事](/post/2026/10/24/where-humans-spend-time/)にも書いたが、自分でコードを書くことはほとんどなくなって、エージェントの差分や計画を読む時間が増えた。Neovim を開くのも読むときがほとんどで、そのぶんレビューのためのツールが増えた。レビューの一部も別のエージェントに任せている。
+
+それとは別に、環境を自分に合わせるのがかなり安くなった。Herdr の足りないところは fork にパッチを当てて直しているし、困ったことがあればツールを作ってしまう。前なら我慢して使っていたところに、手を入れられるようになった。
+
+# 2027年にやりたいこと
+
+{/* TODO: 来年の施策は仮置き。実際にやりたいことに差し替える */}
+
+- Rex に移しきる。rex-workspaces で worktree の扱いを Herdr と同じくらいにできれば、Herdr をやめられる
+- 仕事の Mac との差を減らす。2台を1つの flake で管理しているが、仕事の Mac だけ Codex の代わりに Copilot CLI を使うなど、細かい違いが残っている
+
+dotfiles は相変わらず AI と一緒にいじっているので、来年もこの調子で変わっていくと思う。

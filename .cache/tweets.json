@@ -93,6 +93,73 @@
       ]
     }
   },
+  "2105225009363128796": {
+    "id": "2105225009363128796",
+    "user": "b4b4r07",
+    "name": "@babarot 🏔️",
+    "avatar": "https://pbs.twimg.com/profile_images/2110520990472212480/VeoPYafr_200x200.jpg",
+    "date": "2026-09-30T09:15:30.000Z",
+    "text": [
+      {
+        "text": "herdr-reviewrはレビューツールじゃなくてgit status / git diffの代わりだと思って使うと便利だな。左にstatus / 右にdiff出してagentの下のペインに常時出しっぱなし\nコードレビューは "
+      },
+      {
+        "text": "crit.md",
+        "href": "https://crit.md"
+      },
+      {
+        "text": " の体験が良すぎるので指摘しながら直してもらうときはやっぱりこっち使ったほうがいい"
+      }
+    ],
+    "media": [
+      {
+        "url": "https://pbs.twimg.com/media/HTc4dA5awAAHzLb.jpg",
+        "width": 2892,
+        "height": 1806
+      }
+    ],
+    "likes": 86,
+    "replies": 0,
+    "fetchedAt": "2026-12-14T01:32:15.674Z",
+    "saved": {
+      "avatar": {
+        "file": "4b1efec1d0ea9d7b59b3102674da924959fce2dadf888d756c7c7f5e81cb065f.webp",
+        "width": 200,
+        "height": 200
+      },
+      "media": [
+        {
+          "file": "a883afcdc0def9b7a665bcbc08a707f60b44080cb55920e869daa27af8159521.webp",
+          "width": 960,
+          "height": 599
+        }
+      ]
+    }
+  },
+  "2129051786078286316": {
+    "id": "2129051786078286316",
+    "user": "b4b4r07",
+    "name": "@babarot 🏔️",
+    "avatar": "https://pbs.twimg.com/profile_images/2110520990472212480/VeoPYafr_200x200.jpg",
+    "date": "2026-12-05T03:14:36.000Z",
+    "text": [
+      {
+        "text": "ここしばらくRexも使っていたけどHerdrのworktreeの体験が良くて移行しきれない。worktreeのことを考えずにworktreeを使えていたのが最高だった: spaceに作業環境を生やす→worktreeが生える→claudeセッションが生える、spaceを消す→worktreeが消える→claudeが閉じる。Rexでもこれができたらなあ"
+      }
+    ],
+    "media": [],
+    "likes": 73,
+    "replies": 9,
+    "fetchedAt": "2026-12-14T01:51:25.432Z",
+    "saved": {
+      "avatar": {
+        "file": "4b1efec1d0ea9d7b59b3102674da924959fce2dadf888d756c7c7f5e81cb065f.webp",
+        "width": 200,
+        "height": 200
+      },
+      "media": []
+    }
+  },
   "794732530758918144": {
     "id": "794732530758918144",
     "user": "kubor_",
