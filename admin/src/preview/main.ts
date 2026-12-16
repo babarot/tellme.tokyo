@@ -5,7 +5,6 @@ import { initGalleries } from '../../../src/plugins/gallery/client';
 import { initCarousels } from '../../../src/plugins/carousel/client';
 import { initLightbox } from '../../../src/plugins/lightbox/client';
 import { initToc } from '../../../src/plugins/toc/client';
-import { initTweets } from '../../../src/plugins/embed/client';
 import { initMermaid } from '../../../src/plugins/mermaid/client';
 import { initCodeBlocks } from '../../../src/plugins/code-block/client';
 import { ui } from '../../../src/lib/i18n';
@@ -14,12 +13,6 @@ import { browserIO } from './io';
 import { createRenderer, resolveImages } from './render';
 import type { PreviewMessage } from './protocol';
 import './preview.css';
-
-declare global {
-  interface Window {
-    twttr?: { widgets?: { load(el?: Element): void } };
-  }
-}
 
 const article = document.querySelector('article')!;
 let renderer: ReturnType<typeof createRenderer> | undefined;
@@ -56,10 +49,6 @@ async function show({ path, text, raw }: Extract<PreviewMessage, { type: 'render
   initGalleries(article);
   cleanup = [initCarousels(article), initToc(article)];
   initLightbox(article, t.lightbox);
-  initTweets(article);
-  // widgets.js loads once; tweets added after that are not turned into embeds
-  // by themselves
-  window.twttr?.widgets?.load(article);
   initMermaid();
   initCodeBlocks(article, { label: t.copy, copiedLabel: t.copied });
   window.scrollTo(0, y);

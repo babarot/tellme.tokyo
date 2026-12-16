@@ -40,10 +40,11 @@ describe('framePage', () => {
 });
 
 describe('isBlogFile', () => {
-  it('passes the blog\'s built files, fonts and link card images', () => {
+  it('passes the blog\'s built files, fonts and the images of link cards and posts on X', () => {
     expect(isBlogFile('/_astro/global.css')).toBe(true);
     expect(isBlogFile('/fonts/hack/hack-regular.woff2')).toBe(true);
     expect(isBlogFile('/link-previews/abc.webp')).toBe(true);
+    expect(isBlogFile('/tweets/abc.webp')).toBe(true);
     expect(isBlogFile('/assets/index.js')).toBe(false);
     expect(isBlogFile('/api/posts')).toBe(false);
   });
