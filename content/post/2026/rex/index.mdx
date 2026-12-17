@@ -187,12 +187,10 @@ Rex を使っていて何度も感心したのが、操作の感覚が Apple の
 
 ## Lua で書き足せる
 
-設定は Lua で、`~/.config/rex/init.lua` の1ファイルに書く。設定がなくても動くので、最初は何も書かなくていい。
+設定は Lua で、`~/.config/rex/init.lua` の1ファイルに書く。
 
-自分は Herdr から移ってきたので、Herdr のときのキーバインドをそのまま持ってきた。
 
 ```lua
--- Herdr と同じく ctrl+s を prefix にする
 rex.bind("ctrl+s>ctrl+s", "pane.send_key", { key = "ctrl+s" })
 rex.bind("ctrl+s>v", "pane.split", { direction = "right" })
 rex.bind("ctrl+s>x", "pane.close")
@@ -217,7 +215,7 @@ coding agent に作業を頼むとき、自分は作業ごとに worktree を切
 
 ::xpost{id=2129117633098424626 user=almonk parent=thread}
 
-スクリプトとカスタム UI を使えば Rex でも同じことができる、という。ドキュメントを読んでみると、たしかに Lua でアクションを足して、リポジトリを選ぶピッカーや名前の入力欄も Rex の UI として出せる。そこで1週間ほどして作ったのが [rex-workspaces](https://github.com/babarot/rex-workspaces)。Git のリポジトリごとに Rex のセッションを作り、その中で worktree ごとにタブを開くプラグインで、⌘N でリポジトリを選び、⌃⌘N で worktree を作ると Claude Code とシェルが並んだタブが開く。タブを閉じると worktree も消えるが、コミットしていない変更や、ほかのブランチにないコミットが残っているときは消さずに理由を通知する。これができてから、Herdr から Rex に移りきった。
+スクリプトとカスタム UI を使えば Rex でも同じことができる、という。ドキュメントを読んでみると、たしかに Lua でアクションを足して、リポジトリを選ぶピッカーや名前の入力欄も Rex の UI として出せる。そこで作ったのが [rex-workspaces](https://github.com/babarot/rex-workspaces)。Git のリポジトリごとに Rex のセッションを作り、その中で worktree ごとにタブを開くプラグインで、⌘N でリポジトリを選び、⌃⌘N で worktree を作ると Claude Code とシェルが並んだタブが開く。タブを閉じると worktree も消える（コミットしていない変更や、ほかのブランチにないコミットが残っているときは消さない）。これを作ってから、Herdr とほぼ同じ使い勝手で運用できるようになって移行できた。
 
 ![⌘N でリポジトリをセッションとして開き、⌃⌘N で worktree をタブに開く](https://gazo.dev/assets/998eb748-b7e7-4812-8fee-d99fefc892c5.gif)
 
@@ -235,8 +233,6 @@ workspaces.setup{
 rex.bind("cmd+n", "workspaces_open_repo")
 rex.bind("ctrl+cmd+n", "workspaces_open")
 ```
-
-本体にない機能を、本体と同じ見た目と操作で足せるのは、Lua の API が十分に広いからだと思う。
 
 ## Rex が目指しているもの
 
