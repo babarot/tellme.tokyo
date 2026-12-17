@@ -72,7 +72,7 @@ Rex には `rex` という CLI もあって、session やタブ、pane の操作
 
 ただ、worktree の扱いは Herdr のほうが上。Herdr は worktree を機能として持っているが、Rex にはそれがない。12月の初めに、X にこう書いた。
 
-::tweet{id=2129051786078286316 user=b4b4r07 layout=quote}
+::xpost{id=2129051786078286316 user=b4b4r07 layout=quote}
 
 Rex の開発者からは、スクリプトと UI をカスタマイズする仕組みで同じことができる、と返信をもらった。同じことで迷っている人や、自分で作って Rex に移ったという人もいた。そこで自分も [rex-workspaces](https://github.com/babarot/rex-workspaces) というプラグインを作った。リポジトリごとに session を作り、⌃⌘N で worktree を作ると、Claude Code と shell が並んだタブが開く。タブを閉じると、作業がすべて Git に残っている場合だけ worktree も消える。
 
@@ -98,7 +98,7 @@ Codex と GitHub Copilot CLI は、主にレビューで使う。計画や実装
 
 herdr-reviewr は、Claude Code の横の pane に出しっぱなしにしている。左に変更のあるファイル、右に diff が出る。レビューの内容をそのまま Herdr のエージェントに送れるのが売りだが、そういう使い方はしておらず、git status の代わりとして使っている。コミットしていない変更が残っていないかを、一目で確かめられるのが便利。
 
-::tweet{id=2105225009363128796 user=b4b4r07}
+::xpost{id=2105225009363128796 user=b4b4r07}
 
 エージェントに指摘しながら直してもらうときは、[crit](https://github.com/tomasz-tomczyk/crit) を使う。AI が書いた HTML や Markdown のレビューにも使っていて、crit live なら表示されたページに直接コメントできる。AI に適当な Web サーバーを立てて HTML を配信してもらえば、見た目のままの HTML にコメントを付けられる。この記事も、crit live で dev server のページにコメントを付けながら直した。
 

@@ -4,7 +4,7 @@
 import type { MarkdownIO } from '../../../src/lib/markdown';
 import type { Entries as CodeEntries } from '../../../src/plugins/github-code/cache';
 import type { Entries as PreviewEntries } from '../../../src/plugins/link-preview/cache';
-import type { Entries as TweetEntries } from '../../../src/plugins/tweet/cache';
+import type { Entries as XpostEntries } from '../../../src/plugins/xpost/cache';
 import { memoryStore } from '../../../src/plugins/shared/store';
 
 // "https://raw.githubusercontent.com/<owner>/<repo>/<branch>/": where the
@@ -82,10 +82,10 @@ async function json<T>(url: string, fallback: T): Promise<T> {
 // the next build).
 export async function browserIO({ raw }: Source): Promise<MarkdownIO> {
   rawBase = raw;
-  const [code, previews, tweets] = await Promise.all([
+  const [code, previews, xposts] = await Promise.all([
     json<CodeEntries>(`${raw}.cache/github-code.json`, {}),
     json<PreviewEntries>(`${raw}.cache/link-previews.json`, {}),
-    json<TweetEntries>(`${raw}.cache/tweets.json`, {}),
+    json<XpostEntries>(`${raw}.cache/xposts.json`, {}),
   ]);
   return {
     imageSize,
@@ -98,8 +98,8 @@ export async function browserIO({ raw }: Source): Promise<MarkdownIO> {
       fetchPreview: async (url) => json(`/api/link-preview?url=${encodeURIComponent(url)}`, null),
     },
     // a post not in the committed cache stays a link until the blog's next build
-    tweet: {
-      cache: memoryStore(tweets),
+    xpost: {
+      cache: memoryStore(xposts),
       images: { has: () => true, save: async () => null },
       fetchTweet: async () => null,
     },

@@ -11,7 +11,7 @@ another Astro (or any unified) project as is.
 | `carousel` | `:::carousel` of images, one at a time with prev/next, indicators, autoplay, swipe; image titles as captions | remark, style, client, state |
 | `lightbox` | click a photo inside `[data-lightbox]` to see it large; prev/next, counter, keys, swipe | style, client, viewer |
 | `toc` | table of contents from the headings; marks the section being read; a heading hidden until an input is checked (an ancestor with `data-shown-by="<input id>"`) is shown when its link is clicked | style, client, toc |
-| `embed` | `::youtube`, `::spotify`, `::slideshare` | remark, style, providers |
+| `embed` | `::tweet` (X's own embed, loaded by its script), `::youtube`, `::spotify`, `::slideshare` | remark, style, client, providers |
 | `mermaid` | ```` ```mermaid ```` code blocks drawn as diagrams; follows the color scheme | remark, style, client |
 | `revision` | updates to an old post that keep what it said: `:::addendum` (a dated note) and `::::revisions` of `:::version` blocks, newest first (past ones under `<details>`, or `view=tabs`: tabs switched by CSS radios, no script); passes `updated` and the ids of past versions' headings (`revisionHiddenHeadings`) to the page as front matter | remark, style |
 | `img` | `:::img` for one image with options: `width` (most px), `scheme` (light or dark only), `frame` (a thin line around it) | remark, style |
@@ -22,7 +22,7 @@ another Astro (or any unified) project as is.
 | `figure-caption` | `![alt](src "caption")` alone in a paragraph (or wrapped in a link) becomes a figure with a caption | rehype |
 | `footnote-labels` | renames the footnote section's heading and the back links' accessible name, for files that need other labels than remark-rehype's (a post in another language) | rehype |
 | `directive-fallback` | turns directives nothing handled back into their text (`ratio:16` stays as written) | remark |
-| `tweet` | `::tweet` becomes a card drawn from the post as read at build time from X's embed endpoint, with no script from X (cached in the `cache` store; the avatar and photos are saved by the `images` store, `imageFiles(dir)` in a build; failed fetches are retried after 30 days; a post that cannot be read stays a quote linking to it) | remark, parse, fetch, cache, html, style |
+| `xpost` | `::xpost` becomes a card drawn from the post as read at build time from X's embed endpoint, with no script from X; a reply is drawn with the post it replies to, as `parent=cards|thread|snippet|false` says (cached in the `cache` store; the avatar and photos are saved by the `images` store, `imageFiles(dir)` in a build; failed fetches are retried after 30 days; a post that cannot be read stays a quote linking to it) | remark, parse, fetch, cache, html, style |
 | `shared` | helpers shared by the plugins: directives, swipe, tests; `store.ts` is where a cache is kept; the Node-only pieces a build passes in as options are `image-file.ts` (gallery's `imageSize`, carousel's `edgeColor`, with sharp), `json-file.ts` (a cache in a JSON file) and `link-preview/image.ts`'s `imageFiles`. No remark plugin imports Node, so they also run in a browser | |
 
 ## Parts
@@ -74,7 +74,7 @@ after `github-code`, whose code blocks get its copy button too.
 initLightbox(document, { prev: 'Previous photo', next: 'Next photo', close: 'Close' })
 [remarkGitHubCode, { cacheFile: '.cache/github-code.json' }]
 [remarkLinkPreview, { cacheFile: '.cache/link-previews.json', imageDir: 'public/link-previews', imageBase: '/link-previews/', retryAfterDays: 30 }]
-[remarkTweet, { cache: jsonFile('.cache/tweets.json'), images: imageFiles('public/tweets'), imageBase: '/tweets/', timeZone: 'Asia/Tokyo', localize: (path) => ({ locale: 'ja', labels: { likes: 'いいね {n}', replies: '返信 {n}' } }) }]
+[remarkXpost, { cache: jsonFile('.cache/xposts.json'), images: imageFiles('public/xposts'), imageBase: '/xposts/', timeZone: 'Asia/Tokyo', localize: (path) => ({ locale: 'ja', labels: { likes: 'いいね {n}', replies: '返信 {n}', replyingTo: '{user} への返信' } }) }]
 [remarkRevision, { labels: { addendum: 'Added {date}', latest: 'Latest', previous: 'Previous', tabs: 'Versions' } }]
 ```
 
@@ -82,7 +82,8 @@ Per use, as directive attributes:
 
 ```md
 :::gallery{rowHeight=200 minRows=2}
-::tweet{id=2105225009363128796 user=b4b4r07 layout=stack stats=true}
+::xpost{id=2105225009363128796 user=b4b4r07 layout=stack stats=true}
+::xpost{id=2129117633098424626 user=almonk parent=thread layout=quote}
 :::carousel{interval=5000 indicator=bar ratio=4/3 autoplay=false fit=contain backdrop=edge}
 ::::revisions{view=tabs}
 ```

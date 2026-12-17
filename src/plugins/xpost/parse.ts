@@ -21,6 +21,8 @@ export type Tweet = {
   media: Media[];
   likes: number;
   replies: number;
+  /** the post this one replies to */
+  replyTo?: { id: string; user: string };
 };
 
 type Entity = { indices: [number, number]; href?: string; display?: string };
@@ -86,5 +88,8 @@ export function parseTweet(json: any): Tweet | null {
     media: media(json),
     likes: json.favorite_count ?? 0,
     replies: json.conversation_count ?? 0,
+    ...(json.in_reply_to_status_id_str && json.in_reply_to_screen_name
+      ? { replyTo: { id: json.in_reply_to_status_id_str, user: json.in_reply_to_screen_name } }
+      : {}),
   };
 }

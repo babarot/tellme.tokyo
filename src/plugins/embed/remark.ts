@@ -1,4 +1,4 @@
-// Leaf directives for embeds (::youtube, ::spotify, ::slideshare);
+// Leaf directives for embeds (::tweet, ::youtube, ::spotify, ::slideshare);
 // see providers.ts for each one's attributes. Needs remark-directive before it.
 // A directive with a missing attribute fails the build, naming the line.
 import { EmbedError, providers } from './providers';

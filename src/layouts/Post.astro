@@ -102,6 +102,7 @@ const state = stateOf(entry) !== 'published' ? stateOf(entry) : stateOf(post);
   import { initCarousels } from '../plugins/carousel/client';
   import { initLightbox } from '../plugins/lightbox/client';
   import { initToc } from '../plugins/toc/client';
+  import { initTweets } from '../plugins/embed/client';
   import { initMermaid } from '../plugins/mermaid/client';
   import { initCodeBlocks } from '../plugins/code-block/client';
   import { ui } from '../lib/i18n';
@@ -111,6 +112,7 @@ const state = stateOf(entry) !== 'published' ? stateOf(entry) : stateOf(post);
   initCarousels();
   initLightbox(document, t.lightbox);
   initToc();
+  initTweets();
   initMermaid();
   initCodeBlocks(document, { label: t.copy, copiedLabel: t.copied });
 </script>

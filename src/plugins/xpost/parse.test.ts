@@ -47,6 +47,11 @@ describe('parseTweet', () => {
     expect(t.media).toEqual([{ url: 'https://pbs.twimg.com/media/A.jpg', width: 2892, height: 1806 }]);
   });
 
+  it('reads which post it replies to', () => {
+    expect(parseTweet(json)!.replyTo).toBeUndefined();
+    expect(parseTweet({ ...json, in_reply_to_status_id_str: '41', in_reply_to_screen_name: 'someone' })!.replyTo).toEqual({ id: '41', user: 'someone' });
+  });
+
   it('is null for what is not a post (deleted, private)', () => {
     expect(parseTweet({ __typename: 'TweetTombstone' })).toBeNull();
     expect(parseTweet({})).toBeNull();

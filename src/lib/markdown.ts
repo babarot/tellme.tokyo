@@ -15,7 +15,7 @@ import remarkCodeBlock from '../plugins/code-block/remark';
 import remarkDirectiveFallback from '../plugins/directive-fallback/remark';
 import remarkHeadingLevels from '../plugins/heading-levels/remark';
 import remarkLinkPreview, { type LinkPreviewOptions } from '../plugins/link-preview/remark';
-import remarkTweet, { type TweetOptions } from '../plugins/tweet/remark';
+import remarkXpost, { type XpostOptions } from '../plugins/xpost/remark';
 import rehypeFigureCaption from '../plugins/figure-caption/rehype';
 import rehypeFootnoteLabels from '../plugins/footnote-labels/rehype';
 import type { EdgeColor, ImageSize } from '../plugins/shared/directive';
@@ -28,7 +28,7 @@ export type MarkdownIO = {
   edgeColor?: EdgeColor;
   githubCode?: Pick<GitHubCodeOptions, 'cache' | 'fetchText'>;
   linkPreview?: Pick<LinkPreviewOptions, 'cache' | 'images' | 'fetchPreview'>;
-  tweet?: Pick<TweetOptions, 'cache' | 'images' | 'fetchTweet'>;
+  xpost?: Pick<XpostOptions, 'cache' | 'images' | 'fetchTweet'>;
 };
 
 // light/dark for every site theme; extra keys are used by one theme only
@@ -55,14 +55,14 @@ export function markdownOptions(io: MarkdownIO = {}) {
       remarkImg,
       remarkEmbed,
       [
-        remarkTweet,
+        remarkXpost,
         {
-          ...io.tweet,
-          imageBase: '/tweets/',
+          ...io.xpost,
+          imageBase: '/xposts/',
           timeZone: 'Asia/Tokyo',
           localize: (path: string | undefined) => {
             const lang = langOfFile(path);
-            return { locale: lang, labels: labels[lang].tweet };
+            return { locale: lang, labels: labels[lang].xpost };
           },
         },
       ],

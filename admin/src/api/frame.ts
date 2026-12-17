@@ -2,12 +2,12 @@
 // blog's own CSS, fonts, themes and header without a copy of them here. The
 // blog's script for its posts is taken out (the preview runs the same init
 // calls itself, after each render) and the preview's script and styles put in.
-// The blog's files the page asks for (/_astro/, /fonts/, /link-previews/, /tweets/) are
+// The blog's files the page asks for (/_astro/, /fonts/, /link-previews/, /xposts/) are
 // passed through from the blog, so they come from this origin: the blog's
 // fonts are not served to other origins.
 
 export const BLOG = 'https://tellme.tokyo';
-const PASSED = /^\/(_astro|fonts|link-previews|tweets)\//;
+const PASSED = /^\/(_astro|fonts|link-previews|xposts)\//;
 
 export function isBlogFile(pathname: string): boolean {
   return PASSED.test(pathname);

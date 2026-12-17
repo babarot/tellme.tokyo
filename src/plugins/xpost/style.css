@@ -1,0 +1,259 @@
+/* A post on X as a card (html.ts). Three layouts: side (like a link card),
+   stack (the pictures under the text), quote (the article's quote). */
+.xpost-card {
+  margin: 1.75rem 0;
+  overflow: hidden;
+  border: 1px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  border-radius: 0.625rem;
+}
+.xpost-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+}
+.xpost-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.xpost-card-avatar {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  border-radius: 9999px;
+}
+.xpost-card-name {
+  color: var(--xpost-title, inherit);
+  font-weight: 600;
+}
+.xpost-card-handle {
+  color: var(--xpost-muted, gray);
+}
+.xpost-card-x {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: auto;
+  fill: var(--xpost-muted, gray);
+}
+.xpost-card-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.xpost-card-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--xpost-line, rgb(128 128 128 / 0.4));
+  text-underline-offset: 0.2em;
+}
+.xpost-card-media {
+  display: grid;
+  gap: 2px;
+  overflow: hidden;
+  border: 1px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  border-radius: 0.5rem;
+  background: var(--xpost-image-bg, rgb(128 128 128 / 0.08));
+}
+.xpost-card-media:not([data-count='1']) {
+  grid-template-columns: 1fr 1fr;
+}
+.xpost-card-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+}
+.xpost-card-media:not([data-count='1']) .xpost-card-photo {
+  height: 10rem;
+  object-fit: cover;
+}
+.xpost-card-media[data-count='3'] .xpost-card-photo:first-child {
+  grid-row: span 2;
+  height: calc(20rem + 2px);
+}
+.xpost-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  color: var(--xpost-muted, gray);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.xpost-card-meta a {
+  color: inherit;
+  text-decoration: none;
+}
+.xpost-card-meta a:hover {
+  text-decoration: underline;
+}
+
+/* side: the pictures beside the text, as in a link card */
+.xpost-card-side {
+  display: flex;
+}
+.xpost-card-side .xpost-card-body {
+  flex: 1;
+}
+.xpost-card-side .xpost-card-media {
+  flex: none;
+  width: 38%;
+  border: 0;
+  border-left: 1px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  min-height: 9rem;
+  border-radius: 0;
+  grid-auto-rows: 1fr;
+}
+/* the pictures take the text's height, however many there are: sized as if
+   empty (contain), they fill the rows the card's height gives them */
+.xpost-card-side .xpost-card-photo,
+.xpost-card-side .xpost-card-media:not([data-count='1']) .xpost-card-photo {
+  height: 100%;
+  min-height: 0;
+  contain: size;
+  object-fit: cover;
+  object-position: top left;
+}
+.xpost-card-side .xpost-card-media[data-count='1'] .xpost-card-photo {
+  object-position: top left;
+}
+.xpost-card-side .xpost-card-media:not([data-count='1']) .xpost-card-photo {
+  object-position: center;
+}
+.xpost-card-side .xpost-card-media[data-count='3'] .xpost-card-photo:first-child {
+  height: 100%;
+}
+@media (max-width: 480px) {
+  .xpost-card-side {
+    flex-direction: column-reverse;
+  }
+  .xpost-card-side .xpost-card-media {
+    width: auto;
+    border-left: 0;
+    border-bottom: 1px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  }
+  .xpost-card-side .xpost-card-media {
+    height: 15rem;
+  }
+}
+
+/* quote: the article's quote with a byline */
+.xpost-card-quote {
+  border: 0;
+  border-left: 3px solid var(--xpost-line, rgb(128 128 128 / 0.35));
+  border-radius: 0;
+}
+.xpost-card-quote .xpost-card-body {
+  padding: 0.125rem 0 0.125rem 1rem;
+}
+.xpost-card-quote .xpost-card-text {
+  color: var(--xpost-quote, inherit);
+}
+.xpost-card-quote .xpost-card-media {
+  max-width: 20rem;
+}
+
+/* parent=cards: the reply under the post it replies to (pairHast), indented
+   and joined to it by a line from the post's left edge */
+.xpost-pair {
+  margin: 1.75rem 0;
+}
+.xpost-pair .xpost-card {
+  margin: 0;
+}
+.xpost-pair-reply {
+  position: relative;
+  margin: 0.75rem 0 0 1.5rem;
+}
+.xpost-pair-reply::before {
+  content: '';
+  position: absolute;
+  top: -0.75rem;
+  left: -0.75rem;
+  width: 0.75rem;
+  height: 1.75rem;
+  border-bottom: 1px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  border-left: 1px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  border-bottom-left-radius: 0.5rem;
+}
+
+/* parent=thread: both in one card, the avatars joined by a line (threadHast) */
+.xpost-card-thread .xpost-card-body {
+  gap: 0;
+}
+.xpost-entry {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  column-gap: 0.625rem;
+}
+.xpost-entry-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.xpost-entry-line {
+  flex: 1;
+  width: 2px;
+  margin: 0.25rem 0;
+  background: var(--xpost-line, rgb(128 128 128 / 0.25));
+}
+.xpost-entry-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+  padding-bottom: 0.875rem;
+}
+.xpost-entry:last-child .xpost-entry-main {
+  padding-bottom: 0;
+}
+.xpost-entry .xpost-card-head {
+  min-height: 2rem;
+}
+/* in quote, no frame: the line between the avatars is the only one */
+.xpost-card-thread.xpost-card-quote {
+  border-left: 0;
+}
+.xpost-card-thread.xpost-card-quote .xpost-card-body {
+  padding: 0.125rem 0;
+}
+
+/* parent=snippet: the post replied to, cut to two lines (snippetHast) */
+.xpost-card-replyto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-left: 0.625rem;
+  border-left: 2px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  color: var(--xpost-muted, gray);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.xpost-card-replyto-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.xpost-card-replyto a {
+  color: inherit;
+}
+
+/* a post that could not be read */
+.xpost-missing {
+  margin: 1.75rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--xpost-line, rgb(128 128 128 / 0.25));
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

@@ -15,7 +15,7 @@
 @import '../plugins/lightbox/style.css';
 @import '../plugins/toc/style.css';
 @import '../plugins/embed/style.css';
-@import '../plugins/tweet/style.css';
+@import '../plugins/xpost/style.css';
 @import '../plugins/mermaid/style.css';
 @import '../plugins/img/style.css';
 @import '../plugins/revision/style.css';
@@ -126,11 +126,11 @@ html.dark {
   --link-preview-title: var(--c-heading);
   --link-preview-muted: var(--c-muted);
   --link-preview-image-bg: var(--c-surface);
-  --tweet-line: var(--c-line);
-  --tweet-title: var(--c-heading);
-  --tweet-muted: var(--c-muted);
-  --tweet-image-bg: var(--c-surface);
-  --tweet-quote: var(--c-quote);
+  --xpost-line: var(--c-line);
+  --xpost-title: var(--c-heading);
+  --xpost-muted: var(--c-muted);
+  --xpost-image-bg: var(--c-surface);
+  --xpost-quote: var(--c-quote);
   --code-block-line: var(--c-line);
   --code-block-title-bg: var(--c-surface);
   --code-block-muted: var(--c-muted);

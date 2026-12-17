@@ -5,6 +5,12 @@ import remarkEmbed from './remark';
 const embed = (source: string, options = {}) => render(source, { remark: [[remarkEmbed, options]], path: 'post.md' });
 
 describe('remarkEmbed', () => {
+  it('turns ::tweet into a quote linking to the tweet, for X to replace', async () => {
+    expect(await embed('::tweet{id=123 user=babarot}')).toBe(
+      '<blockquote class="embed-tweet twitter-tweet" data-dnt="true"><a href="https://twitter.com/babarot/status/123">https://twitter.com/babarot/status/123</a></blockquote>',
+    );
+  });
+
   it('turns ::youtube into a 16:9 iframe on youtube-nocookie.com', async () => {
     const html = await embed('::youtube{id=GPdLEKzHd1g}');
     expect(html).toContain('<div class="embed embed-youtube" style="aspect-ratio:16/9">');
@@ -37,9 +43,9 @@ describe('remarkEmbed', () => {
   });
 
   it('handles only the names given', async () => {
-    const html = await embed('::spotify{id=1}\n\n::youtube{id=x}', { only: ['youtube'] });
+    const html = await embed('::tweet{id=1}\n\n::youtube{id=x}', { only: ['youtube'] });
     expect(html).toContain('embed-youtube');
-    expect(html).not.toContain('embed-spotify');
+    expect(html).not.toContain('embed-tweet');
   });
 
   it('encodes attribute values into the URL', async () => {

@@ -22,7 +22,7 @@ export default defineConfig({
         edgeColor,
         githubCode: { cache: jsonFile('.cache/github-code.json') },
         linkPreview: { cache: jsonFile('.cache/link-previews.json'), images: imageFiles('public/link-previews') },
-        tweet: { cache: jsonFile('.cache/tweets.json'), images: imageFiles('public/tweets') },
+        xpost: { cache: jsonFile('.cache/xposts.json'), images: imageFiles('public/xposts') },
       }),
     ),
     shikiConfig,

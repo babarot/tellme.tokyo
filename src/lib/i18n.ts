@@ -41,13 +41,13 @@ export const markdown = {
     revision: { addendum: '{date} 追記', latest: '最新の文章', previous: '前の文章', tabs: '版' },
     carousel: { prev: '前の写真', next: '次の写真', slide: '{n} 枚目' },
     footnotes: { label: '脚注', backLabel: '本文に戻る' },
-    tweet: { likes: 'いいね {n}', replies: '返信 {n}' },
+    xpost: { likes: 'いいね {n}', replies: '返信 {n}', replyingTo: '{user} への返信' },
   },
   en: {
     revision: { addendum: 'Added {date}', latest: 'Latest', previous: 'Previous', tabs: 'Versions' },
     carousel: { prev: 'Previous photo', next: 'Next photo', slide: 'Photo {n}' },
     footnotes: { label: 'Footnotes', backLabel: 'Back to content' },
-    tweet: { likes: '{n} likes', replies: '{n} replies' },
+    xpost: { likes: '{n} likes', replies: '{n} replies', replyingTo: 'Replying to {user}' },
   },
 } satisfies Record<Lang, unknown>;
 

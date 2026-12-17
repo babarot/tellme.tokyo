@@ -1,6 +1,7 @@
 // What each embed directive turns into, as hast. Pure, no unified needed;
 // remark.ts plugs these into the Markdown tree.
 //
+//   ::tweet{id=1171452762116091905 user=b4b4r07}
 //   ::youtube{id=GPdLEKzHd1g}
 //   ::spotify{type=episode id=368dieIZeYabeHAw2fH0Y7 theme=dark size=small}
 //   ::slideshare{key=zrbK9wQkOA1j8K url="user/slug" title="Title" author="@name"}
@@ -46,6 +47,16 @@ const need = (attrs: Attributes, name: string, directive: string) => {
 };
 
 export const providers: Record<string, (attrs: Attributes) => Hast> = {
+  // The tweet's own embed needs X's script (client.ts loads it). Until then,
+  // and without JavaScript, this is a plain quote linking to the tweet.
+  tweet(attrs) {
+    const id = need(attrs, 'id', 'tweet');
+    const url = `https://twitter.com/${attrs.user ?? 'i'}/status/${id}`;
+    return el('blockquote', { className: ['embed-tweet', 'twitter-tweet'], dataDnt: 'true' }, [
+      el('a', { href: url }, [text(url)]),
+    ]);
+  },
+
   // youtube-nocookie.com: no cookies until the reader plays the video
   youtube(attrs) {
     const id = need(attrs, 'id', 'youtube');
