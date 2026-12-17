@@ -1005,6 +1005,34 @@
     "failed": true,
     "fetchedAt": "2026-12-05T09:29:34.011Z"
   },
+  "https://www.superlogical.com/rex/": {
+    "url": "https://www.superlogical.com/rex/",
+    "title": "Rex. The magical, modern terminal.",
+    "description": "A terminal that makes every machine feel local, built by the makers of Ghostty. Free, on Mac, iPhone and iPad, and Windows.",
+    "image": "https://www.superlogical.com/rex/og.jpg",
+    "icon": "https://www.superlogical.com/favicon.ico",
+    "siteName": "Superlogical",
+    "fetchedAt": "2026-12-16T08:06:13.216Z",
+    "localImage": {
+      "file": "a051677ecd83af5167e5b6044d6a78a9f3d833a105569cc48b5428aa7d127d9e.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
+  "https://www.superlogical.com/rex/docs/automate/agent-skill": {
+    "url": "https://www.superlogical.com/rex/docs/automate/agent-skill",
+    "title": "Agents · Rex Docs",
+    "description": "Rex ships with a built-in agent skill that enables agents such as Claude Code or Codex to efficiently open tabs, split panes, read a terminal’s screen, control connected Rex apps, and more.",
+    "image": "https://www.superlogical.com/rex/docs/og/automate/agent-skill.webp",
+    "icon": "https://www.superlogical.com/rex/docs/favicon.png",
+    "siteName": "Rex Docs",
+    "fetchedAt": "2026-12-16T08:06:13.255Z",
+    "localImage": {
+      "file": "8103f410b2675200a73b94187933e5fdda7cb9cf796252bd02d20fe435f3a675.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
   "https://www.synology.com/ja-jp/products": {
     "url": "https://www.synology.com/ja-jp/products",
     "title": "製品一覧 | Synology Inc.",

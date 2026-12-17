@@ -1,0 +1,265 @@
+---
+title: Rex というターミナルが最高だった
+date: 2026-12-16
+slug: rex
+description: "メインのターミナルを Rex に替えた。サーバーとクライアントに分かれた作りで、Mac からも iPhone からも Claude Code からも同じセッションを触れる。Herdr から乗り換えて分かった良さと、worktree を Lua で補った話。"
+draft: false
+hidden: false
+toc: false
+tags:
+  - rex
+  - terminal
+  - claude-code
+---
+
+メインのターミナルを [Rex](https://www.superlogical.com/rex/) にした。これまでの SWE 人生で、メインのツールをここまで頻繁に入れ替えたことはなかった。ただ、ここ2年くらいは落ち着きなく変わってきた。
+
+| 時期 | ツール |
+|---|---|
+| 2024年12月〜 | Ghostty のタブとペイン、一時期 [cmux](https://cmux.com/) も併用 |
+| 2026年7月〜 | Ghostty はタブ1つにして、その中の [Herdr](https://herdr.dev/)[^herdr] でペインやワークスペースを分ける |
+| 2026年12月〜 | Rex のタブとペイン |
+
+Rex 自体は、waitlist に登録して public testing の頃から触ってはいた。ただ、その頃の印象は「ちょっと見た目が良くて便利なターミナル」くらいだった。それが変わったのは、12月3日に iPhone と iPad のアプリが 1.0 として出てから。
+
+今回の記事では、Rex に移行して良かったところと、気になったところを書いてみる。
+
+## Rex はあくまでターミナル
+
+最近は、[Orca](https://github.com/stablyai/orca)、[Paseo](https://paseo.sh/)、[T3 Code](https://github.com/pingdotgg/t3code) のように、coding agent を組み込んだ GUI のアプリがいくつも出てきている。エージェントとの会話や差分、worktree がアプリの画面に並んでいて、エージェントを動かすこと自体がアプリの機能になっている。
+
+Rex はそういうものではない。Claude Code も Codex も、ほかのコマンドと同じくターミナルの中で動くプログラムの1つで、Rex がエージェントを抱えているわけではない。Paseo や T3 Code も、手元で動くサーバーにデスクトップやモバイルのアプリがつながる作りで、骨組みは Rex とよく似ている。違うのは軸足に置いているもので、あちらはエージェント、Rex はターミナルを置いている。
+
+Rex は、Ghostty の中核である libghostty を使ったネイティブのターミナルアプリと、tmux のようなマルチプレクサを1つにしたもの。作っているのは Ghostty の作者の Mitchell Hashimoto たちの Superlogical という会社で、無料で使える。
+
+普通のターミナルとして使う分には、タブを開いてペインを割るだけで、特別なことは何もない。違うのは中身の作りで、Rex はサーバーとクライアントに分かれている。シェルとその中で動くプログラムはサーバーが持っていて、画面とスクロールバックもサーバーが覚えている。アプリはサーバーにつないで、それを表示しているだけ。Mac のアプリを入れると、サーバーも Mac の上で勝手に動く。
+
+なので、アプリを ⌘Q で終了してもシェルは止まらない。Claude Code に長い作業を頼んだまま ⌘Q しても、次に開いたときには同じ画面の続きから見られる。tmux の attach / detach をターミナルアプリそのものがやっている、と考えると分かりやすい。
+
+用語は少しだけ独特で、こう対応している。
+
+| Rex | よく言う呼び方 |
+|---|---|
+| session | 作業のまとまり（たとえば1つのプロジェクト） |
+| window | セッションの中のタブ |
+| block | タブの中のペイン |
+
+## rex CLI と skill は何のためにあるか
+
+Rex には `rex` という CLI が入っていて、アプリでできることのほとんどをコマンドから操作できる（正直なところ、最初はターミナルアプリを CLI で操作して何がうれしいのかと思っていた。人がアプリを触れば済むじゃないかと。これは後で考えを改めることになる）。
+
+できることは、ざっくり以下のとおり。
+
+| 分類 | コマンド | できること |
+|---|---|---|
+| 作業の場所 | `rex new`, `rex window new`, `rex split` | セッション、タブ、ペインを作る |
+| 実行と入力 | `rex run`, `rex send`, `rex send-key` | 新しいタブやペインでコマンドを動かす、文字やキーを送る |
+| 読み取り | `rex capture`, `rex events`, `rex wait` | 画面とスクロールバックを読む、イベントを流す、終わるのを待つ |
+| レイアウト | `rex focus`, `rex zoom`, `rex move`, `rex resize` | ペインの移動や拡大 |
+| 別のマシン | `rex -S HOST ...`, `rex cp`, `rex forward` | 別のマシンのサーバーで同じことをする、ファイルのコピー、ポートの転送 |
+| アプリの操作 | `rex -C CLIENT do ...`, `rex open` | つながっているアプリに画面を切り替えさせる、URL やファイルを開かせる |
+| その他 | `rex api`, `rex do` | サーバーの API を直接呼ぶ、Lua のスクリプトを流す |
+
+もう1つ、Claude Code や Codex 向けの skill も同梱されている。`rex skill setup` を実行すると、エージェントに skill と hook が入る。hook は、エージェントのセッションが始まるたびに「Rex の中で動いていて、自分のペインはこれ」という情報を渡すもの。これが入っていると、Claude Code に「横にペインを開いてテストを流して」と頼むだけで、`rex split` で隣にペインを作り、`rex capture` で結果を読んで返してくれる。
+
+ターミナルを触るのは、もう人だけではない。アプリの GUI でできることが全部コマンドになっていれば、エージェントはそれを打つだけで Rex を操作できる。CLI があって、エージェント向けの skill もあるということは、最初からエージェントに操作させるつもりで作られているということだと思う。実際、公式のドキュメントにも次のように書いてある。
+
+> Agents can use it too. Rex ships an agent skill so coding agents such as Claude Code and Codex can open tabs, run commands beside you and read the results.
+
+[リリースの記事](https://www.superlogical.com/updates/rex-available-to-everyone)でも「Rex is a terminal your agents and scripts can drive」と言っていて、画面を読み取る代わりに、プログラムが「作業中」「入力待ち」「完了」をプロトコルで Rex に伝えられるようにしている。タブやセッションの一覧に Claude Code の状態が出るのはこの仕組み。
+
+https://www.superlogical.com/rex/docs/automate/agent-skill
+
+ただ、エージェントが CLI から操作できるのは Herdr も同じで、Herdr にも skill があり、エージェントがペインを開いたり、別のエージェントに入力を送ったりできる。Herdr も Rex と同じターミナルのマルチプレクサだが、軸足はエージェントの側にある。Herdr は自分のことを「the runtime your coding agents live on」と呼んでいて、Claude Code や Codex といったエージェントを1つずつ知っている。エージェントごとに状態の取り方を持っていて、Claude Code や Codex なら、作業中か入力待ちかを画面から判断する。
+
+Rex は、エージェントを中心には置いていない。状態はプログラムの側からプロトコルで伝えてもらうのが基本で、エージェントでもビルドでもテストでも同じ仕組みで扱う。そのかわり、`rex` コマンドからは、ペインの中だけでなく、Rex につながっている iPhone や Mac のアプリも操作できる。エージェントが `rex open` で iPhone にページを開かせたり、どの端末から触られているかを調べたりできる（このあと書く）。Herdr がエージェントのために作られたツールだとすると、Rex はターミナルそのものをエージェントにも使えるようにしたもの、という違いだと思う。
+
+## Rex、お前が FA だ！
+
+:::img{width=128}
+![Rex のアプリのアイコン](rex-icon.png)
+:::
+
+Ghostty と Herdr の組み合わせが、自分にとってのファイナルアンサーだと思っていた。waitlist の頃の Rex は Mac のアプリしかなく、サーバーとクライアントに分かれていると言っても同じ Mac の中の話で、やっていることは Herdr と大して変わらなかった。
+
+それが覆ったのが、iPhone と iPad のアプリ。Mac で頼んだ作業の続きを出先から触るだけなら、ほかにも手段はある。自分が使っていた Herdr の TUI で動かしている Claude Code を、claude.ai の Remote Control で続けてもいいし、一時期は [Happy](https://happy.engineering/) を使っていた。T3 Code や Orca も、端末をまたいで同じ作業を行き来できる。ただ、どれもエージェントのためのアプリで、ターミナルはその中にある機能の1つにすぎない。Remote Control にはそもそもターミナルがないので、ちょっとディレクトリを移ってコマンドを打つ、ということができない。claude.ai の Web の画面も使いやすいとは言えず、Happy にも、もう少しここがこうだったら、というところが残った。
+
+Rex は、Mac のターミナルをそのまま iPhone に持ってきている。iPhone で開くのは、Mac で触っているのと寸分違わない同じターミナルで、その中で Claude Code が動いている。ただのターミナルが軸にあって、そこで Claude Code が動いているという構図ごと iPhone に持ってこられる。これが Rex の唯一で、いちばん大きな良さだと思う。
+
+それでいて、iPhone の小さな画面に合わせた作り込みもある。ペインは1つずつ画面いっぱいに出して、横にスワイプして隣に移る。タブ全体の分割は、右上のミニマップで分かる。画面を下に引っ張れば、コマンドパレットも出せる。文章を書くときは、キーバーを上にスワイプして Composer という専用の入力欄を開く。普通のテキスト欄と同じようにカーソルを動かして直せて、日本語の変換もいつもどおり。↑ で送ると本文と Return がまとめて届き、添付したスクリーンショットもホストに上がるので、そのまま Claude Code に見せながら頼める。
+
+{/*
+  NOTE FOR AI AGENTS (not shown to readers): how ios-terminal-minimap-{light,dark}.jpg were made.
+  Regenerate them the same way if the screenshots are replaced.
+
+  Sources: two iPhone screenshots, 1290x2796, light and dark, otherwise identical.
+  The pane minimap sits at x=1020 y=368, 244x160 px. Tool: ImageMagick 7 (magick).
+
+  1. Loupe: crop a 280x280 square centered on the minimap (+1002+308), resize to 440x440,
+     cut it to a circle (mask: white circle on black, then -compose CopyOpacity), then
+     -compose Over and stroke a ring in the screenshot's own background color, 12 px wide
+     (sampled at x=30 y=700: #FFFFFF light, #282A37 dark), and add a soft shadow
+     (+clone -background black -shadow 70x22+0+14, +swap, -layers merge).
+  2. Pointer: one line, round caps, 5 px, from (1100,536) under the minimap to the edge of
+     the loupe circle, low contrast: #b8bcc2 light, #5c6470 dark. No ring around the
+     original minimap.
+  3. Composite the loupe onto the screenshot at +640+630, JPEG quality 90.
+
+  The other screenshots (ios-composer-*.jpg) are unedited.
+*/}
+
+:::img{scheme=light frame}
+![iPhone の Rex で Claude Code を開いたところ。右上がペインのミニマップ](ios-terminal-minimap-light.jpg)
+![Composer でメッセージを書くところ](ios-composer-light.jpg)
+:::
+
+:::img{scheme=dark}
+![iPhone の Rex で Claude Code を開いたところ。右上がペインのミニマップ](ios-terminal-minimap-dark.jpg)
+![Composer でメッセージを書くところ](ios-composer-dark.jpg)
+:::
+
+自分の環境だと、Rex のサーバーを Mac mini に置いて、iPhone、iPad、MacBook Pro からつないでいる。どの端末から触っても同じセッションが見えるので、別の端末を使っているという感じがしない。iPhone で Rex を開くと、iPhone の中に Mac のシェルがあるのではないかと思うくらい。iCloud で Apple の製品どうしがつながっているのと同じで、どの端末も同じものとして扱える。
+
+Mac でやっていた続きを iPhone から触れて、同じセッションをエージェントが CLI や API から操作できる。ターミナルに欲しかったものが、ここでそろった。ここ2年ほどツールを入れ替え続けてきたけど、今度こそこれがファイナルアンサーだと思う。
+
+## 端末どうしはどうつながっているか
+
+これだけ自然につながると、どういう仕組みなのかが気になる。調べてみると、Rex のサーバーには Tailscale が組み込まれていた。
+
+Rex のサーバーは、普段は同じマシンの Unix ソケットでしか待ち受けていない。`--tailscale` を付けて起動すると、サーバー自身が tailnet の1台のデバイスとして参加する（Tailscale の Go ライブラリである tsnet を埋め込んでいる）。マシンに Tailscale を入れていなくてもよい。iOS のアプリも Tailscale を内蔵していて、Tailscale のアプリなしで tailnet に入れる。
+
+```mermaid
+flowchart LR
+  subgraph tailnet
+    iphone["iPhone<br/>Rex for iOS<br/>(Tailscale 内蔵)"]
+    ipad["iPad<br/>Rex for iOS"]
+    mbp["MacBook Pro<br/>Rex for Mac"]
+    subgraph mini["Mac mini"]
+      app["Rex for Mac"]
+      server["Rex server<br/>(tsnet で tailnet に参加)"]
+      shells["セッション<br/>シェル / Claude Code"]
+    end
+  end
+  app -- "Unix ソケット" --> server
+  iphone -- "tailnet" --> server
+  ipad -- "tailnet" --> server
+  mbp -- "tailnet" --> server
+  server --> shells
+```
+
+新しい端末をつなぐときは、Mac で `rex server tailscale pair` を実行すると QR コードが出るので、それを iPhone で読むだけ。QR コードに入っているのはサーバーのアドレスだけで、認証の情報は入っていない。つなげるのは同じ tailnet にいる端末だけで、何も指定しなければマシンの持ち主と同じ Tailscale のユーザーしか入れない。
+
+Tailscale を使わずに SSH でつなぐこともできて、公式にはむしろこちらを先に勧めている。`rex hosts add build ssh://build.example.com` のように登録しておけば、`rex -S build ls` で別のマシンのセッションも同じように扱える。登録したホストの一覧は「home」と呼ばれるサーバーに置かれて、同じ home を見ている端末どうしで共有される。
+
+## 普段 rex CLI で何をしているか
+
+`rex help` するとできることが多いのが分かるが、自分で `rex` を打つことはあまりない。打っているのはほとんど Claude Code で、Rex の中で動いているときにどのコマンドを使うかを、Claude Code の設定（rules）に書いてある。普段使っているのはだいたい次のあたり。
+
+| やりたいこと | 使っているコマンド |
+|---|---|
+| 作ったページやファイルを見せる | `rex open <URL か ファイル>` |
+| 別の端末で見せる（「iPhone で見せて」） | `rex -C <端末のラベル> open ...` |
+| 新しいタブでエディタなどを開く | `rex window new <ラベル> -c <ディレクトリ> -- sh -c '...'` |
+
+クリップボードにコピーする前には、`rex client ls` で、いまどの端末から触られているかを調べさせている。`pbcopy` でコピーできるのはそのマシンのクリップボードだけなので、iPhone から触っているときはコピーせずにチャットに書くだけにする。それをエージェントが自分で確かめられるのは、CLI があるおかげ。
+
+### rex open と localhost のリンク
+
+この中でいちばん気に入っているのが `rex open`。リモートのマシンで `rex open https://...` を実行すると、URL がいま自分が触っている端末のブラウザで開く。ファイルを渡すと、手元の端末にダウンロードされて、そのファイルの既定のアプリで開く。`-C` で端末を指定すれば、Mac で作業していても iPhone の方に開ける。
+
+localhost の URL なら、先にポートを転送してから開いてくれる。これはコマンドを打たなくても起きて、Rex の [changelog](https://www.superlogical.com/rex/changelog) ではこれを「Magical port forwarding」と呼んでいる。Mac mini で立ち上げた dev server の `http://localhost:4321/` というリンクを外出先の iPhone でタップすると、iPhone のポートが Mac mini のそのポートに転送されて、アプリの中のブラウザでページが開く（別の Mac からなら ⌘-click）。やっていることはポートフォワーディングだが、転送していることをまったく意識させないのが良い。
+
+Rex のターミナルでは `BROWSER` も `rex-open` になっているので、`wrangler login` のように localhost で OAuth のコールバックを待つ CLI も、リモートで実行したまま手元のブラウザでログインできる。ログインが終わると、そのための転送も閉じてくれる。
+
+## 思ったとおりに動く
+
+Rex を使っていて何度も感心したのが、操作の感覚が Apple のアプリにとても近いこと。
+
+たとえば、
+
+- ペインを大きくしたいなと思ってトラックパッドで2本指を広げたら、そのペインが拡大した。指を閉じると元に戻る
+- サイドバーのセッションを右クリックしたら、そこから閉じられた
+- 設定画面も、どこに何があるかで迷わない
+
+みたいなこと。マニュアルを読んでから試したのではなく、こう動いたら良いなと思ってやってみたら、だいたいそのとおりに動いた。「直感的に使える」というのはこういうことなんだなと思った。
+
+機能の数よりも、細かいところまで作り手の意図が行き届いているのが分かる。Ghostty のときもそうだったが、ネイティブのアプリであることにこだわった作りだと思う。
+
+## Lua で書き足せる
+
+設定は Lua で、`~/.config/rex/init.lua` の1ファイルに書く。設定がなくても動くので、最初は何も書かなくていい。
+
+自分は Herdr から移ってきたので、Herdr のときのキーバインドをそのまま持ってきた。
+
+```lua
+-- Herdr と同じく ctrl+s を prefix にする
+rex.bind("ctrl+s>ctrl+s", "pane.send_key", { key = "ctrl+s" })
+rex.bind("ctrl+s>v", "pane.split", { direction = "right" })
+rex.bind("ctrl+s>x", "pane.close")
+rex.bind("ctrl+s>shift+h", "pane.resize", { direction = "left" })
+rex.bind("ctrl+s>n", "client.tab.next")
+rex.bind("ctrl+s>p", "client.tab.previous")
+```
+
+`ctrl+s>v` のように `>` でつなぐと、tmux の prefix のような順に押すキーになる。キーバインドだけでなく、`rex.action` で自分のアクションを作ってコマンドパレットに出したり、`rex.layout` でペインの並びを組んだり、イベントに反応する処理を書いたりもできる。`rex do` で流す Lua のスクリプトは、公式いわく「クライアントができることは何でもできる」。
+
+おもしろいのが、`rex.ui` で Rex の UI に入力欄や一覧を出せること。`rex.ui.input` で文字を入力させたり、`rex.ui.pick` で一覧から選ばせたりでき、どちらもコマンドパレットと同じ見た目で出る。この UI は、サーバーにつながっているすべての端末に出て、最初に答えた端末の答えが使われ、ほかの端末では閉じる。Mac から実行したアクションの選択肢に、iPhone から答えることもできる。どの端末からも同じように触れるというのが、自分で書いた UI にまで及んでいる。
+
+## 気になったところ
+
+気になるところがあるとしたら、git の worktree の扱い。
+
+coding agent に作業を頼むとき、自分は作業ごとに worktree を切っている。Herdr には `herdr worktree create` があって、worktree を作ってそのままタブとして開けるし、Orca は worktree を並べてエージェントを並行に走らせること自体が売りになっている。Rex にはこういう機能がない。ドキュメントを探しても、worktree という言葉は一度も出てこない。
+
+なぜないのかは、公式には書かれていない。ただ、最初に書いたとおり Rex はあくまでターミナルで、coding agent や git の作業の単位に合わせた仕組みを本体に持たないのは自然なのかもしれない。セッションは「関連する作業のまとまり」というところで止めていて、それを何に使うかは使う側に任せている。あくまでターミナルなんだな、と感じたのはこのあたり。
+
+実際、Rex に移りきれずにいたのはここが理由だった。Herdr では、space を作ると worktree ができて Claude Code のセッションが立ち上がり、space を消すと worktree も Claude Code も片付く。worktree のことを考えずに worktree を使えていたのが良くて、Rex でもこれができたらなあと12月5日に X に書いたら、Superlogical の中の人から返信が来た。
+
+::xpost{id=2129117633098424626 user=almonk parent=thread}
+
+スクリプトとカスタム UI を使えば Rex でも同じことができる、という。ドキュメントを読んでみると、たしかに Lua でアクションを足して、リポジトリを選ぶピッカーや名前の入力欄も Rex の UI として出せる。そこで1週間ほどして作ったのが [rex-workspaces](https://github.com/babarot/rex-workspaces)。Git のリポジトリごとに Rex のセッションを作り、その中で worktree ごとにタブを開くプラグインで、⌘N でリポジトリを選び、⌃⌘N で worktree を作ると Claude Code とシェルが並んだタブが開く。タブを閉じると worktree も消えるが、コミットしていない変更や、ほかのブランチにないコミットが残っているときは消さずに理由を通知する。これができてから、Herdr から Rex に移りきった。
+
+![⌘N でリポジトリをセッションとして開き、⌃⌘N で worktree をタブに開く](https://gazo.dev/assets/998eb748-b7e7-4812-8fee-d99fefc892c5.gif)
+
+```lua
+local workspaces = require("rex-workspaces")
+workspaces.setup{
+  repos = "ghq list --full-path",
+  layout = function(wt)
+    -- 上に Claude Code、下にシェル
+    return rex.layout.vertical(0.67,
+      workspaces.pane(wt, "claude"),
+      workspaces.pane(wt))
+  end,
+}
+rex.bind("cmd+n", "workspaces_open_repo")
+rex.bind("ctrl+cmd+n", "workspaces_open")
+```
+
+本体にない機能を、本体と同じ見た目と操作で足せるのは、Lua の API が十分に広いからだと思う。
+
+## Rex が目指しているもの
+
+ターミナルを乗り換えたつもりだったが、変わったのは作業をする場所の考え方の方だった。作業はサーバーのセッションにあって、Mac も iPhone も、それを覗いて操作する端末にすぎない。ビルドも dev server も Claude Code も、サーバーのあるマシンの上で動き続けていて、どの端末から開いても同じ続きが見える。
+
+これは Rex を作っている側の考えでもある。Superlogical の [Vision](https://www.superlogical.com/vision) のページは「We are building the multiplexer for all work.」という見出しで始まり、足りていないのは作業そのものを包む長く続くセッションだ、と書いている。
+
+> We believe the missing layer is a durable session around the work itself: one that can span applications and environments, provide relevant context by default, expose structured data and actions, preserve history, and be driven by software while remaining visible and controllable by people.
+
+人が手で進める作業も、自動で動く作業も、本番環境での作業も、別々のツールに散らばっているのを1つの仕組みにまとめたい。そのためにまずターミナルのマルチプレクサを作り、次に全部を組み合わせられるようにして、最後に本番で安全に使えるようにする、という3つのステップの計画になっている。
+
+こう読むと、使っていて感じたことの理由がつながる。端末を替えても途切れないのは、セッションを長く続くものとして作っているから。CLI や API が最初から揃っているのは、人だけでなく coding agent を含むソフトウェアからも動かせることが前提だから。エージェントを中心に置かないのも、作業の置き場所としてのセッションが先にあって、エージェントはそれを動かす相手の1人だからなんだと思う。
+
+そして、Rex はまだその最初のステップにいる。12月3日のリリースの記事でも、Rex を「the first milestone on our journey to build a multiplexer for all work」と呼んでいる。2つ目と3つ目のステップについては、Vision でも「We'll have more to say about those later.」としか書かれていない。直近では Windows 版を2027年の早いうちに出し、そのあと Linux のネイティブのクライアントに取りかかる予定で、ロードマップも年明けに出すと言っている。
+
+## 結局、Rex とは
+
+Rex 1.0 は、エージェントのためのアプリではなく、あくまでターミナル。作業はサーバーのセッションにあるので、サーバーさえどこかで動いていれば外に持ち出せて、Mac でも iPhone でも全く同じように使える。社用 iPhone 1台あれば仕事ができる、と言っていいところまで来ている。
+
+この記事では Rex の良さをつらつらと書いてきたが、正直なによりも大きいのは、直感的で思ったとおりに使えて、触っていて気持ちが良いこと。そう思えるアプリにはなかなか出会えないし、それを作れる Mitchell たち Superlogical は素直にすごい。
+
+自分にとってはもうゴールできると思っているターミナルが、作っている側にとってはまだ入り口にすぎないというのはワクワクする。Rex がこの先どうなっていくのか、楽しみすぎるし追いかけていきたい。
+
+https://www.superlogical.com/rex/
+
+[^herdr]: Herdr に出会ったときは、生産性が10xした。今でも好きで気に入っている。
