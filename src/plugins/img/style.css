@@ -27,3 +27,17 @@
 .dark .img[data-scheme='light'] {
   display: none;
 }
+
+/* Several images: one row, each image its equal share of the width. The row
+   is a box of its own, so the scheme rules above can keep the figure a block. */
+.img-row {
+  display: flex;
+  gap: var(--img-gap, 0.75rem);
+  align-items: flex-start;
+}
+
+.img-item {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}

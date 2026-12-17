@@ -32,9 +32,17 @@ describe('remarkImg', () => {
     expect(html.match(/<figure/g)).toHaveLength(2);
   });
 
+  it('lays several images out in one row, each with its own caption', async () => {
+    expect(await img(':::img{scheme=light}\n![a](a.png "A")\n![b](b.png)\n:::')).toBe(
+      '<figure class="img" data-scheme="light"><div class="img-row">' +
+        '<figure class="img-item"><img src="a.png" alt="a"><figcaption>A</figcaption></figure>' +
+        '<figure class="img-item"><img src="b.png" alt="b"></figure>' +
+        '</div></figure>',
+    );
+  });
+
   it.each([
-    [':::img\n![](a.png)\n![](b.png)\n:::', ':::img holds one image, found 2'],
-    [':::img\ntext\n:::', ':::img holds one image, found 0'],
+    [':::img\ntext\n:::', ':::img holds an image, found none'],
     [':::img{width=wide}\n![](a.png)\n:::', ':::img width must be a number of px, got "wide"'],
     [':::img{scheme=sepia}\n![](a.png)\n:::', ':::img scheme must be light or dark, got "sepia"'],
     [':::img{frame=thick}\n![](a.png)\n:::', ':::img frame takes no value, got "thick"'],
