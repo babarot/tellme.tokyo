@@ -2,36 +2,39 @@
 // picked with fzf in $EDITOR or the browser. Usage: mise run post --help
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import http from 'node:http';
 import { parseArgs } from 'node:util';
 
 const USAGE = `Usage:
-  mise run post ls    [filters] [--format tsv|json|path]
-  mise run post edit  [filters] [--no-fzf] [query...]
-  mise run post open  [filters] [--no-fzf] [query...]
-  mise run post tags  [filters]
-  mise run post check [filters] [--fix]
+  mise run post ls    [query...] [--format tsv|json|path]
+  mise run post edit  [query...] [--no-fzf]
+  mise run post open  [query...] [--no-fzf]
+  mise run post tags  [query...]
+  mise run post check [query...] [--fix]
 
-ls prints the posts that pass the filters, and tags their tags. edit lets you
+ls prints the posts that match the query, and tags their tags. edit lets you
 pick them with fzf (Tab for several) and opens them in $EDITOR (nvim when
-unset); the query is fzf's first input, and --no-fzf opens every post that
-passes the filters. open picks them the same way and opens them in the browser
-on the running dev server (mise run dev).
+unset); the query is fzf's first input and can be changed there, qualifiers
+included, and --no-fzf opens every post that matches it. open picks them the
+same way and opens them in the browser on the running dev server (mise run dev).
 
 check reports what is wrong with the posts' front matter (missing keys, keys
 not in the schema, keys out of order) and exits 1 if anything is; it looks at
 every state unless one is asked for. --fix adds the missing keys with their
 defaults and puts the keys in order, keeping each value as written.
 
-Filters:
-  --draft, --published, --hidden   by state (any of them); default: draft and published (check: all)
-  --all                            every state, hidden too
-  --tag <name>                     has the tag (repeatable: all of them)
-  --since <date>, --until <date>   by date, as a prefix: 2020, 2023-06, 2023-06-01
-  --grep <pattern>                 the source matches (rg)
-  --sort date|title, --reverse     default: newest first
+Query: words are matched fuzzily against the date and the title, as fzf does;
+these qualifiers filter and sort (a value may be cut short where it is
+unambiguous: is:d, sort:t):
+  is:draft, is:published, is:hidden  by state (any of them); default: draft and published (check: all)
+  is:all                             every state, hidden too
+  tag:<name>                         has the tag (repeated: all of them)
+  since:<date>, until:<date>         by date, as a prefix: 2020, 2023-06, 2023-06-01
+  grep:<pattern>                     the source matches (rg)
+  sort:date, sort:title              default: date, newest first; sort:-date, sort:-title reverse it
 
-  -h, --help                       show this help`;
+  -h, --help                         show this help`;
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const POSTS = path.join(ROOT, 'content/post');
@@ -204,11 +207,65 @@ function grep(pattern: string): Set<string> {
   return new Set(rg.stdout.split('\n').filter(Boolean).map((f) => path.relative(process.cwd(), f)));
 }
 
-// The posts picked with fzf (none when cancelled), or all of them with --no-fzf
-function pick(posts: Post[], query: string[], noFzf: boolean): string[] {
-  if (!posts.length) fail('no posts match');
-  if (noFzf) return posts.map((p) => p.path);
-  const fzf = spawnSync(
+// fzf's own matching of the words, keeping the order of the posts
+function fuzzy(list: Post[], words: string[]): Post[] {
+  if (!words.length) return list;
+  const fzf = spawnSync('fzf', ['--filter', words.join(' '), '--no-sort', '--read0', '--print0', '--delimiter=\t', '--with-nth=2..'], {
+    input: list.map(fzfItem).join('\0'),
+    encoding: 'utf8',
+  });
+  if (fzf.error) fail(`fzf: ${fzf.error.message}`);
+  const found = new Set(fzf.stdout.split('\0').map((item) => item.split('\t')[0]));
+  return list.filter((p) => found.has(p.path));
+}
+
+// The tags of the posts that the query, but for the word being typed, selects
+const tagsOf = (list: Post[], q: string, command?: string) => () => {
+  const rest = query([q.replace(/\S*$/, '')], command);
+  if (rest.grep !== undefined) rest.filter.matched = grep(rest.grep);
+  return [...new Set(select(list, rest.filter).flatMap((p) => p.tags))].sort();
+};
+
+// The posts picked with fzf (none when cancelled). The posts are read once,
+// and a server on localhost answers fzf while you type, through curl: on a
+// change of the query, fzf lists again the posts its qualifiers select (only
+// when they changed) and searches the words left.
+async function pick(command: string, terms: string[]): Promise<string[]> {
+  const all = readPosts();
+  let items = '';
+  let shown: string | undefined; // the qualifiers of the posts fzf lists
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    const q = url.searchParams.get('q') ?? '';
+    const parsed = query([q], command);
+    let body = '';
+    if (url.pathname === '/change') {
+      const { matched: _, ...filter } = parsed.filter;
+      const key = JSON.stringify({ ...filter, states: [...filter.states], grep: parsed.grep });
+      body = `search:${parsed.words.join(' ')}`;
+      if (key !== shown) {
+        shown = key;
+        if (parsed.grep !== undefined) parsed.filter.matched = grep(parsed.grep);
+        items = select(all, parsed.filter).map(fzfItem).join('\0');
+        body = `reload-sync(${curl('/items')})+${body}`;
+      }
+    } else if (url.pathname === '/items') body = items;
+    else if (url.pathname === '/hint') {
+      // as wide as the list beside the preview
+      const width = Math.max(20, Math.floor(Number(url.searchParams.get('w') || 80) * 0.4) - 4);
+      body = hint(q, tagsOf(all, q, command), width);
+    } else if (url.pathname === '/tab') {
+      const completed = completeQuery(q, tagsOf(all, q, command));
+      body = completed === undefined ? 'toggle+down' : `change-query:${completed}`;
+    }
+    res.end(body);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as { port: number };
+  const curl = (route: string, args = '') => `curl -sfG http://127.0.0.1:${port}${route}${args}`;
+  const ask = (route: string) => curl(route, ' --data-urlencode q={q}');
+
+  const fzf = spawn(
     'fzf',
     [
       '--multi',
@@ -219,16 +276,26 @@ function pick(posts: Post[], query: string[], noFzf: boolean): string[] {
       '--gap',
       // a bar down both lines of the current post
       '--pointer=▌',
-      `--query=${query.join(' ')}`,
+      `--query=${terms.join(' ')}`,
+      '--ghost=is:draft tag:go since:2024 sort:title grep:…',
+      `--bind=start,change:transform(${ask('/change')})+bg-transform-header(${ask('/hint')} --data-urlencode w=$FZF_COLUMNS)`,
+      // Tab completes a qualifier being typed, and else marks the post as it does by default
+      `--bind=tab:transform(${ask('/tab')})`,
       '--preview=bat --color=always --style=plain {1} 2>/dev/null || cat {1}',
       '--preview-window=right,60%,wrap',
     ],
-    { input: posts.map(fzfItem).join('\0'), encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] },
+    { stdio: ['ignore', 'pipe', 'inherit'] },
   );
-  if (fzf.error) fail(`fzf: ${fzf.error.message}`);
+  let out = '';
+  fzf.stdout.setEncoding('utf8').on('data', (chunk) => (out += chunk));
+  const status = await new Promise<number | null>((resolve, reject) => {
+    fzf.on('error', (e) => reject(e));
+    fzf.on('close', resolve);
+  }).catch((e: Error) => fail(`fzf: ${e.message}`));
+  server.close();
   // 1: nothing matched, 130: cancelled
-  if (fzf.status !== 0) return [];
-  return fzf.stdout.split('\n').filter(Boolean);
+  if (status !== 0) return [];
+  return out.split('\n').filter(Boolean);
 }
 
 // The URL of the running dev server, from `astro dev status`
@@ -245,87 +312,197 @@ function fail(message: string): never {
 }
 
 const OPTIONS = {
-  draft: { type: 'boolean' },
-  published: { type: 'boolean' },
-  hidden: { type: 'boolean' },
-  all: { type: 'boolean' },
-  tag: { type: 'string', multiple: true },
-  since: { type: 'string' },
-  until: { type: 'string' },
-  grep: { type: 'string' },
-  sort: { type: 'string', default: 'date' },
-  reverse: { type: 'boolean' },
   format: { type: 'string', default: 'tsv' },
   'no-fzf': { type: 'boolean' },
   fix: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
 } as const;
 
+export type Query = {
+  filter: Filter;
+  words: string[]; // what is left for fzf
+  grep?: string;
+  errors: string[]; // qualifiers that mean nothing; fzf's live query ignores them
+};
+
+// The value a word starts, when only one of them does
+const complete = <T extends string>(values: readonly T[], prefix: string): T | undefined => {
+  const found = values.filter((v) => v.startsWith(prefix));
+  return prefix && found.length === 1 ? found[0] : values.find((v) => v === prefix);
+};
+
+const QUALIFIERS = ['is', 'tag', 'since', 'until', 'grep', 'sort'] as const;
+
+// Splits a query into its qualifiers and the words left for fzf. A word whose
+// key is not a qualifier (foo:bar) is a word; an empty qualifier (tag:) is
+// skipped, so fzf's live query can be typed into.
+export function query(terms: string[], command?: string): Query {
+  const states = new Set<State>();
+  const q: Query = {
+    filter: { states, tags: [], sort: 'date', reverse: false },
+    words: [],
+    errors: [],
+  };
+  for (const term of terms.flatMap((t) => t.split(/\s+/)).filter(Boolean)) {
+    const m = term.match(/^([a-z]+):(.*)$/);
+    const key = m && (QUALIFIERS as readonly string[]).includes(m[1]) ? m[1] : undefined;
+    if (!m || !key) {
+      q.words.push(term);
+      continue;
+    }
+    const value = m[2];
+    if (!value) continue;
+    if (key === 'is') {
+      const s = complete([...STATES, 'all'] as const, value);
+      if (s === 'all') STATES.forEach((x) => states.add(x));
+      else if (s) states.add(s);
+      else q.errors.push(`unknown state: ${value}`);
+    } else if (key === 'tag') q.filter.tags.push(value);
+    else if (key === 'since' || key === 'until') {
+      if (/^[\d-]+$/.test(value)) q.filter[key] = value;
+      else q.errors.push(`not a date: ${value}`);
+    } else if (key === 'grep') q.grep = value;
+    else {
+      const by = complete(['date', 'title'] as const, value.replace(/^-/, ''));
+      if (by) {
+        q.filter.sort = by;
+        q.filter.reverse = value.startsWith('-');
+      } else q.errors.push(`unknown sort: ${value}`);
+    }
+  }
+  if (!states.size) (command === 'check' ? STATES : (['draft', 'published'] as const)).forEach((s) => states.add(s));
+  return q;
+}
+
+// The values a qualifier takes, for the hint and Tab in fzf; a hint where
+// any value goes
+function values(key: string, tags: () => string[]): string[] | string {
+  if (key === 'is') return [...STATES, 'all'];
+  if (key === 'sort') return ['date', 'title', '-date', '-title'];
+  if (key === 'tag') return tags();
+  if (key === 'grep') return 'a pattern for rg';
+  return 'a date, as a prefix: 2020, 2023-06, 2023-06-01';
+}
+
+const commonPrefix = (words: string[]) =>
+  words.reduce((a, b) => {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(0, i);
+  });
+
+// The qualifier being typed at the end of fzf's query, if any
+function typing(q: string): { key: string; value: string } | undefined {
+  const m = q.match(/(?:^|\s)([a-z]+):(\S*)$/);
+  return m && (QUALIFIERS as readonly string[]).includes(m[1]) ? { key: m[1], value: m[2] } : undefined;
+}
+
+// What fzf's header shows for its query: the values of the qualifier being
+// typed, or else the qualifiers, wrapped at the width
+export function hint(q: string, tags: () => string[], width: number): string {
+  const t = typing(q);
+  let words: string[];
+  if (!t) words = QUALIFIERS.map((k) => `${k}:`);
+  else {
+    const v = values(t.key, tags);
+    const found = typeof v === 'string' ? [v] : v.filter((x) => x.startsWith(t.value));
+    words = [`${t.key}:`, ...(found.length ? found : ['(none)'])];
+  }
+  const lines = [''];
+  for (const w of words) {
+    const line = lines[lines.length - 1];
+    if (line && line.length + 1 + w.length > width) lines.push(w);
+    else lines[lines.length - 1] = line ? `${line} ${w}` : w;
+  }
+  return lines.join('\n');
+}
+
+// fzf's query with the qualifier being typed completed as far as its values
+// agree, and a space after one that is whole; undefined when Tab has nothing
+// to complete
+export function completeQuery(q: string, tags: () => string[]): string | undefined {
+  const t = typing(q);
+  if (!t) return undefined;
+  const v = values(t.key, tags);
+  if (typeof v === 'string') return undefined;
+  const found = v.filter((x) => x.startsWith(t.value));
+  if (!found.length) return undefined;
+  if (found.length === 1) return `${q.slice(0, q.length - t.value.length)}${found[0]} `;
+  const prefix = commonPrefix(found);
+  return prefix.length > t.value.length ? q.slice(0, q.length - t.value.length) + prefix : undefined;
+}
+
 export type Args = {
   command?: string;
-  query: string[];
+  terms: string[];
   help: boolean;
   format: string;
   noFzf: boolean;
   fix: boolean;
-  grep?: string;
-  filter: Filter;
 };
 
 // Throws on an unknown option or value, with a message for the user
 export function parse(argv: string[]): Args {
   const { values: o, positionals } = parseArgs({ args: argv, allowPositionals: true, options: OPTIONS });
-  if (o.sort !== 'date' && o.sort !== 'title') throw new Error(`unknown sort: ${o.sort}`);
   if (!['tsv', 'json', 'path'].includes(o.format)) throw new Error(`unknown format: ${o.format}`);
-  const picked = STATES.filter((s) => o[s]);
-  const [command, ...query] = positionals;
-  return {
-    command,
-    query,
-    help: o.help ?? false,
-    format: o.format,
-    noFzf: o['no-fzf'] ?? false,
-    fix: o.fix ?? false,
-    grep: o.grep,
-    filter: {
-      states: new Set(o.all || (command === 'check' && !picked.length) ? STATES : picked.length ? picked : ['draft', 'published']),
-      tags: o.tag ?? [],
-      since: o.since,
-      until: o.until,
-      sort: o.sort,
-      reverse: o.reverse ?? false,
-    },
-  };
+  const [command, ...terms] = positionals;
+  return { command, terms, help: o.help ?? false, format: o.format, noFzf: o['no-fzf'] ?? false, fix: o.fix ?? false };
 }
 
-function main() {
+// The posts a query selects, read from content/post
+function posts(q: Query): Post[] {
+  if (q.grep !== undefined) q.filter.matched = grep(q.grep);
+  return select(readPosts(), q.filter);
+}
+
+async function main() {
   let args: Args;
   try {
     args = parse(process.argv.slice(2));
   } catch (e) {
     fail(`${(e as Error).message}\n\n${USAGE}`);
   }
-  const { command, query, filter } = args;
+  const { command, terms } = args;
   if (args.help) {
     console.log(USAGE);
     process.exit(0);
   }
-  if (args.grep !== undefined) filter.matched = grep(args.grep);
-  const posts = select(readPosts(), filter);
+  const q = query(terms, command);
+
+  // For completion of the query: every qualifier with its values
+  if (command === '_complete') {
+    [...STATES, 'all'].forEach((s) => console.log(`is:${s}`));
+    [...new Set(readPosts().flatMap((p) => p.tags))].sort().forEach((t) => console.log(`tag:${t}`));
+    ['date', 'title', '-date', '-title'].forEach((s) => console.log(`sort:${s}`));
+    ['since:', 'until:', 'grep:'].forEach((s) => console.log(s));
+    return;
+  }
+
+  const live = (command === 'edit' || command === 'open') && !args.noFzf;
+  if (q.errors.length && !live) fail(q.errors.join(', '));
+  // fzf searches the words itself while you type
+  const picked = async (): Promise<string[]> => {
+    if (live) return pick(command, terms);
+    const found = fuzzy(posts(q), q.words);
+    if (!found.length) fail('no posts match');
+    return found.map((p) => p.path);
+  };
 
   switch (command) {
-    case 'ls':
-      if (args.format === 'tsv') posts.forEach((p) => console.log(tsv(p)));
-      else if (args.format === 'json') console.log(JSON.stringify(posts, null, 2));
-      else posts.forEach((p) => console.log(p.path));
+    case 'ls': {
+      const found = fuzzy(posts(q), q.words);
+      if (args.format === 'tsv') found.forEach((p) => console.log(tsv(p)));
+      else if (args.format === 'json') console.log(JSON.stringify(found, null, 2));
+      else found.forEach((p) => console.log(p.path));
       break;
+    }
 
     case 'tags':
-      [...new Set(posts.flatMap((p) => p.tags))].sort().forEach((t) => console.log(t));
+      [...new Set(fuzzy(posts(q), q.words).flatMap((p) => p.tags))].sort().forEach((t) => console.log(t));
       break;
 
     case 'edit': {
-      const files = pick(posts, query, args.noFzf);
+      const files = await picked();
       if (!files.length) break;
       const editor = process.env.EDITOR || 'nvim';
       spawnSync(editor, files, { stdio: 'inherit' });
@@ -333,7 +510,7 @@ function main() {
     }
 
     case 'open': {
-      const files = pick(posts, query, args.noFzf);
+      const files = await picked();
       if (!files.length) break;
       const server = devServer();
       const opener = process.platform === 'darwin' ? 'open' : 'xdg-open';
@@ -342,8 +519,9 @@ function main() {
     }
 
     case 'check': {
+      const found = fuzzy(posts(q), q.words);
       let bad = 0;
-      for (const p of posts) {
+      for (const p of found) {
         const source = fs.readFileSync(p.path, 'utf8');
         let { problems, fixed } = lint(source);
         if (args.fix && fixed !== source) {
@@ -355,7 +533,7 @@ function main() {
         if (problems.length) bad++;
       }
       if (bad) {
-        console.error(`post: ${bad} of ${posts.length} posts need a fix${args.fix ? ' by hand' : ' (--fix for what it can)'}`);
+        console.error(`post: ${bad} of ${found.length} posts need a fix${args.fix ? ' by hand' : ' (--fix for what it can)'}`);
         process.exit(1);
       }
       break;
@@ -367,4 +545,4 @@ function main() {
   }
 }
 
-if (import.meta.main) main();
+if (import.meta.main) await main();

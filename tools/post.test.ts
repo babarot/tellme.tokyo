@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frontMatter, fzfItem, lint, parse, select, toPost, tsv, urlPath, type Filter, type Post } from './post.ts';
+import { completeQuery, frontMatter, fzfItem, hint, lint, parse, query, select, toPost, tsv, urlPath, type Filter, type Post } from './post.ts';
 
 describe('frontMatter', () => {
   it('reads scalars, quoted or not', () => {
@@ -104,7 +104,7 @@ describe('select', () => {
     expect(paths({ since: '2023-06', until: '2023-07-01' })).toEqual(['c', 'b']);
   });
 
-  it('keeps the posts --grep found', () => {
+  it('keeps the posts grep: found', () => {
     expect(paths({ matched: new Set(['a', 'c']) })).toEqual(['c', 'a']);
     expect(paths({ matched: new Set() })).toEqual([]);
   });
@@ -115,48 +115,96 @@ describe('select', () => {
   });
 });
 
-describe('parse', () => {
-  it('defaults to drafts and published posts, newest first, as TSV', () => {
-    const args = parse(['ls']);
-    expect(args.command).toBe('ls');
-    expect(args.format).toBe('tsv');
-    expect(args.filter).toEqual({
-      states: new Set(['draft', 'published']),
-      tags: [],
-      since: undefined,
-      until: undefined,
-      sort: 'date',
-      reverse: false,
+describe('query', () => {
+  it('defaults to drafts and published posts, newest first, with no words', () => {
+    expect(query([])).toEqual({
+      filter: { states: new Set(['draft', 'published']), tags: [], sort: 'date', reverse: false },
+      words: [],
+      errors: [],
     });
   });
 
-  it('takes the states asked for, or all of them', () => {
-    expect(parse(['ls', '--hidden']).filter.states).toEqual(new Set(['hidden']));
-    expect(parse(['ls', '--draft', '--published']).filter.states).toEqual(new Set(['draft', 'published']));
-    expect(parse(['ls', '--all', '--draft']).filter.states).toEqual(new Set(['draft', 'published', 'hidden']));
+  it('takes the states asked for, or all of them, cut short or not', () => {
+    expect(query(['is:hidden']).filter.states).toEqual(new Set(['hidden']));
+    expect(query(['is:d', 'is:pub']).filter.states).toEqual(new Set(['draft', 'published']));
+    expect(query(['is:all', 'is:draft']).filter.states).toEqual(new Set(['draft', 'published', 'hidden']));
   });
 
   it('checks every state unless one is asked for', () => {
-    expect(parse(['check']).filter.states).toEqual(new Set(['draft', 'published', 'hidden']));
-    expect(parse(['check', '--draft']).filter.states).toEqual(new Set(['draft']));
+    expect(query([], 'check').filter.states).toEqual(new Set(['draft', 'published', 'hidden']));
+    expect(query(['is:draft'], 'check').filter.states).toEqual(new Set(['draft']));
+  });
+
+  it('collects tags, dates, grep and sort, and leaves the other words to fzf', () => {
+    const q = query(['tag:go nix', 'tag:hcl', 'since:2023-06', 'until:2024', 'grep:foo', 'sort:-t', 'zsh', 'foo:bar']);
+    expect(q.filter).toMatchObject({ tags: ['go', 'hcl'], since: '2023-06', until: '2024', sort: 'title', reverse: true });
+    expect(q.grep).toBe('foo');
+    expect(q.words).toEqual(['nix', 'zsh', 'foo:bar']);
+  });
+
+  it('skips qualifiers still being typed, and reports the ones that mean nothing', () => {
+    expect(query(['tag:', 'is:']).errors).toEqual([]);
+    expect(query(['is:x', 'sort:size', 'since:last']).errors).toEqual(['unknown state: x', 'unknown sort: size', 'not a date: last']);
+  });
+});
+
+describe('hint', () => {
+  const tags = () => ['go', 'nix', 'node'];
+
+  it('lists the qualifiers unless one is being typed', () => {
+    expect(hint('', tags, 80)).toBe('is: tag: since: until: grep: sort:');
+    expect(hint('gomi is:draft ', tags, 80)).toBe('is: tag: since: until: grep: sort:');
+  });
+
+  it('lists the values that fit what is typed, or what the value is', () => {
+    expect(hint('gomi is:', tags, 80)).toBe('is: draft published hidden all');
+    expect(hint('tag:n', tags, 80)).toBe('tag: nix node');
+    expect(hint('tag:x', tags, 80)).toBe('tag: (none)');
+    expect(hint('grep:', tags, 80)).toBe('grep: a pattern for rg');
+  });
+
+  it('wraps at the width', () => {
+    expect(hint('', tags, 14)).toBe('is: tag:\nsince: until:\ngrep: sort:');
+  });
+});
+
+describe('completeQuery', () => {
+  const tags = () => ['go', 'nix', 'node'];
+
+  it('completes a value that only one fits, and starts the next word', () => {
+    expect(completeQuery('gomi is:d', tags)).toBe('gomi is:draft ');
+    expect(completeQuery('tag:ni', tags)).toBe('tag:nix ');
+  });
+
+  it('completes as far as the values agree', () => {
+    expect(completeQuery('tag:k', () => ['kubernetes-configmaps', 'kubernetes-secrets'])).toBe('tag:kubernetes-');
+    expect(completeQuery('tag:n', tags)).toBeUndefined();
+    expect(completeQuery('sort:-', tags)).toBeUndefined();
+    expect(completeQuery('sort:t', tags)).toBe('sort:title ');
+  });
+
+  it('leaves Tab to fzf when no qualifier is being typed or no value fits', () => {
+    expect(completeQuery('gomi', tags)).toBeUndefined();
+    expect(completeQuery('is:draft ', tags)).toBeUndefined();
+    expect(completeQuery('since:20', tags)).toBeUndefined();
+    expect(completeQuery('tag:x', tags)).toBeUndefined();
+  });
+});
+
+describe('parse', () => {
+  it('takes the command, the query after it, and TSV by default', () => {
+    const args = parse(['edit', 'is:draft', 'nix', '--no-fzf']);
+    expect(args).toMatchObject({ command: 'edit', terms: ['is:draft', 'nix'], format: 'tsv', noFzf: true, fix: false });
+  });
+
+  it('reads -h, --help and --fix', () => {
+    expect(parse(['-h']).help).toBe(true);
+    expect(parse(['--help']).help).toBe(true);
     expect(parse(['check', '--fix']).fix).toBe(true);
   });
 
-  it('collects repeated tags and the query after the command', () => {
-    const args = parse(['edit', '--tag', 'go', 'nix', '--tag', 'hcl', 'zsh']);
-    expect(args.filter.tags).toEqual(['go', 'hcl']);
-    expect(args.query).toEqual(['nix', 'zsh']);
-  });
-
-  it('reads -h, --help and --no-fzf', () => {
-    expect(parse(['-h']).help).toBe(true);
-    expect(parse(['--help']).help).toBe(true);
-    expect(parse(['edit', '--no-fzf']).noFzf).toBe(true);
-  });
-
   it('rejects unknown options and values', () => {
-    expect(() => parse(['ls', '--bogus'])).toThrow(/--bogus/);
-    expect(() => parse(['ls', '--sort', 'size'])).toThrow('unknown sort: size');
+    expect(() => parse(['ls', '--draft'])).toThrow(/--draft/);
     expect(() => parse(['ls', '--format', 'csv'])).toThrow('unknown format: csv');
   });
 });
