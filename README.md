@@ -7,10 +7,14 @@
 babarot's blog, at https://tellme.tokyo/. Built with [Astro](https://astro.build/) and served from Cloudflare Workers.
 
 ```sh
-pnpm install
-mise run dev # http://localhost:4321/
+mise install       # Node
+mise run dev       # http://localhost:4321/, installing the dependencies first when they changed
+mise run post ls   # list posts; also open, tags and check
+mise run post edit # pick posts with fzf and open them in the editor
 pnpm test
-pnpm build   # into dist/
+pnpm build         # into dist/
 ```
+
+`mise run dev --help` and `mise run post --help` show the options.
 
 Posts are in `content/post/<year>/<slug>/`. How the site is put together, and how to write posts: [AGENTS.md](AGENTS.md).
