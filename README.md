@@ -1,8 +1,17 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/2026-10-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/2026-10-light.png">
-  <img alt="tellme.tokyo" src="docs/screenshots/2026-10-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="content/post/2016/2179/2026-10-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="content/post/2016/2179/2026-10-light.png">
+  <img alt="tellme.tokyo" src="content/post/2016/2179/2026-10-light.png">
 </picture>
+
+<!--
+Past looks, each named by the month it began:
+
+![2015-05](content/post/2016/2179/2015-05.png)
+![2017-07](content/post/2016/2179/2017-07.png)
+![2024-12-light](content/post/2016/2179/2024-12-light.png)
+![2024-12-dark](content/post/2016/2179/2024-12-dark.png)
+-->
 
 babarot's blog, at https://tellme.tokyo/. Built with [Astro](https://astro.build/) and served from Cloudflare Workers.
 
