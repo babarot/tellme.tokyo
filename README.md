@@ -27,3 +27,5 @@ pnpm build         # into dist/
 `mise run dev --help` and `mise run post --help` show the options.
 
 Posts are in `content/post/<year>/<slug>/`. How the site is put together, and how to write posts: [AGENTS.md](AGENTS.md).
+
+The Markdown plugins (gallery, carousel, link cards and the rest) are in `src/plugins/`, each folder standing on its own: [src/plugins/README.md](src/plugins/README.md).
