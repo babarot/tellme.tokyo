@@ -163,6 +163,14 @@ AI に何かを調べさせると、結果を HTML で返してくることが�
 
 リモートの MCP サーバーも付けていて、Claude Code や Codex、claude.ai のセッションの中から、エージェントがそのまま画像を上げられる。「この画像を上げて」と頼むと、エージェントが `create_upload` で1回だけ使えるアップロード用の URL を受け取り、そこにファイルを送って、公開 URL と Markdown を返してくる。この記事の GIF も、各リポジトリの README から拾ってこの流れで上げた。認証は、MCP クライアントから connect してブラウザでサインインすれば済むようにしている。
 
+:::img{scheme=light}
+![r2-image-hosting の管理画面](https://gazo.dev/assets/4444e4d4-3b26-4aa9-ae0d-a524d1d1e175.png)
+:::
+
+:::img{scheme=dark}
+![r2-image-hosting の管理画面](https://gazo.dev/assets/4388576f-d503-4bc3-b71c-963035129791.png)
+:::
+
 ## gh-desk
 
 [gh-desk](https://github.com/babarot/gh-desk) は、自分を待っている PR をターミナルで一覧して、approve や merge までそのまま進める gh extension。
