@@ -6,6 +6,7 @@ import type { Entries as CodeEntries } from '../../../src/plugins/github-code/ca
 import type { Entries as PreviewEntries } from '../../../src/plugins/link-preview/cache';
 import type { Entries as XpostEntries } from '../../../src/plugins/xpost/cache';
 import { memoryStore } from '../../../src/plugins/shared/store';
+import type { SizeEntries } from '../../../src/plugins/shared/image-file';
 
 // "https://raw.githubusercontent.com/<owner>/<repo>/<branch>/": where the
 // posts, their images and figures, and the caches are read from
@@ -17,23 +18,30 @@ let rawBase = '';
 const imageUrl = (url: string, postFile: string | undefined) => (postFile ? new URL(url, rawBase + postFile.replace(/^\//, '')).href : url);
 const local = (url: string) => !/^[a-z]+:/i.test(url) && !url.startsWith('/');
 
-function load(src: string): Promise<HTMLImageElement> {
+// cors: to read the pixels (edgeColor); a size is read without it, so a
+// remote image whose host sends no CORS headers still loads
+function load(src: string, cors = true): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (cors) img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = src;
   });
 }
 
-// The same answers as src/plugins/shared/image-file.ts: undefined for remote
-// images and ones that cannot be read. The browser applies EXIF orientation.
+// The same answers as src/plugins/shared/image-file.ts: a remote image's size
+// from the committed cache, else read here (not kept; the blog keeps it in its
+// next build); undefined for ones that cannot be read. The browser applies
+// EXIF orientation.
+let remoteSizes: SizeEntries = {};
 const sizes = new Map<string, Promise<{ width: number; height: number } | undefined>>();
 const imageSize: MarkdownIO['imageSize'] = (url, postFile) => {
-  if (!local(url)) return Promise.resolve(undefined);
-  const src = imageUrl(url, postFile);
-  if (!sizes.has(src)) sizes.set(src, load(src).then((img) => ({ width: img.naturalWidth, height: img.naturalHeight }), () => undefined));
+  const remote = /^https?:\/\//i.test(url);
+  if (!remote && !local(url)) return Promise.resolve(undefined);
+  if (remote && remoteSizes[url]) return Promise.resolve(remoteSizes[url]);
+  const src = remote ? url : imageUrl(url, postFile);
+  if (!sizes.has(src)) sizes.set(src, load(src, false).then((img) => ({ width: img.naturalWidth, height: img.naturalHeight }), () => undefined));
   return sizes.get(src)!;
 };
 
@@ -82,11 +90,13 @@ async function json<T>(url: string, fallback: T): Promise<T> {
 // the next build).
 export async function browserIO({ raw }: Source): Promise<MarkdownIO> {
   rawBase = raw;
-  const [code, previews, xposts] = await Promise.all([
+  const [code, previews, xposts, imageSizes] = await Promise.all([
     json<CodeEntries>(`${raw}.cache/github-code.json`, {}),
     json<PreviewEntries>(`${raw}.cache/link-previews.json`, {}),
     json<XpostEntries>(`${raw}.cache/xposts.json`, {}),
+    json<SizeEntries>(`${raw}.cache/image-sizes.json`, {}),
   ]);
+  remoteSizes = imageSizes;
   return {
     imageSize,
     edgeColor,

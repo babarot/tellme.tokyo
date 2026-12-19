@@ -49,7 +49,14 @@ describe('remarkGallery', () => {
     expect(await gallery('![](rotated.jpg)')).toContain('style="--w:200;--h:300"');
   });
 
-  it('falls back to 3:2 for remote or missing images', async () => {
+  it('lays out a remote photo by the size imageSize reads, still without copies', async () => {
+    const remote = async (url: string) => (url.startsWith('https:') ? { width: 400, height: 100 } : undefined);
+    const html = await gallery('![](https://example.com/a.jpg)', { imageSize: remote });
+    expect(html).toContain('style="--w:400;--h:100"');
+    expect(html).not.toContain('widths=');
+  });
+
+  it('falls back to 3:2 for images whose size is unknown', async () => {
     const html = await gallery('![](https://example.com/a.jpg)\n![](missing.jpg)');
     expect(html.match(/--w:3;--h:2/g)).toHaveLength(2);
   });
