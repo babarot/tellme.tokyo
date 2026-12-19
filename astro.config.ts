@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 import { markdownOptions, shikiConfig } from './src/lib/markdown';
-import { edgeColor, imageSize } from './src/plugins/shared/image-file';
+import { edgeColor, imageSizes } from './src/plugins/shared/image-file';
 import { jsonFile } from './src/plugins/shared/json-file';
 import { imageFiles } from './src/plugins/link-preview/image';
 import bodyFont from './src/fonts/integration';
@@ -18,7 +18,7 @@ export default defineConfig({
     // ecosystem. The plugins and their options: src/lib/markdown.ts
     processor: unified(
       markdownOptions({
-        imageSize,
+        imageSize: imageSizes({ cache: jsonFile('.cache/image-sizes.json') }),
         edgeColor,
         githubCode: { cache: jsonFile('.cache/github-code.json') },
         linkPreview: { cache: jsonFile('.cache/link-previews.json'), images: imageFiles('public/link-previews') },

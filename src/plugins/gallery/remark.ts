@@ -14,8 +14,9 @@ export type GalleryOptions = {
   minRows?: number;
   /** widths of the smaller copies to make of each photo; see thumbnails.ts */
   thumbnailWidths?: number[];
-  /** how to read a photo's size (shared/image-file.ts in a build). Without it,
-   *  every photo is laid out as 3:2 and gets no smaller copies */
+  /** how to read a photo's size (shared/image-file.ts in a build, which reads
+   *  remote photos too). A photo whose size it cannot tell is laid out as 3:2;
+   *  only local photos get smaller copies */
   imageSize?: ImageSize;
 };
 
@@ -33,8 +34,9 @@ export default function remarkGallery(options: GalleryOptions = {}) {
           const size = known ?? { width: 3, height: 2 };
           // A photo in the post's folder (one whose size could be read) gets
           // smaller copies: Astro passes an image's properties to getImage(),
-          // which makes the srcset. Remote photos are left as they are.
-          if (known) {
+          // which makes the srcset. Remote photos are left as they are, even
+          // when their size is known.
+          if (known && !/^[a-z]+:|^\/\//i.test(img.url)) {
             const widths = thumbnailWidths(known.width, candidates);
             if (widths.length) {
               img.data = {

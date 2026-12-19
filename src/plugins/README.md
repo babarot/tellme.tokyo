@@ -23,7 +23,7 @@ another Astro (or any unified) project as is.
 | `footnote-labels` | renames the footnote section's heading and the back links' accessible name, for files that need other labels than remark-rehype's (a post in another language) | rehype |
 | `directive-fallback` | turns directives nothing handled back into their text (`ratio:16` stays as written) | remark |
 | `xpost` | `::xpost` becomes a card drawn from the post as read at build time from X's embed endpoint, with no script from X; a reply is drawn with the post it replies to, as `parent=cards|thread|snippet|false` says (cached in the `cache` store; the avatar and photos are saved by the `images` store, `imageFiles(dir)` in a build; failed fetches are retried after 30 days; a post that cannot be read stays a quote linking to it) | remark, parse, fetch, cache, html, style |
-| `shared` | helpers shared by the plugins: directives, swipe, tests; `store.ts` is where a cache is kept; the Node-only pieces a build passes in as options are `image-file.ts` (gallery's `imageSize`, carousel's `edgeColor`, with sharp), `json-file.ts` (a cache in a JSON file) and `link-preview/image.ts`'s `imageFiles`. No remark plugin imports Node, so they also run in a browser | |
+| `shared` | helpers shared by the plugins: directives, swipe, tests; `store.ts` is where a cache is kept; the Node-only pieces a build passes in as options are `image-file.ts` (gallery's `imageSize`, which also reads remote images once and keeps their sizes in a `cache` store; carousel's `edgeColor`; with sharp), `json-file.ts` (a cache in a JSON file) and `link-preview/image.ts`'s `imageFiles`. No remark plugin imports Node, so they also run in a browser | |
 
 ## Parts
 
