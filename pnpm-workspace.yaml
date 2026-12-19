@@ -14,3 +14,7 @@ overrides:
   postcss-selector-parser@<7.1.6: ^7.1.6
   # miniflare@5.20261012.0-beta (via wrangler) pins undici@7.29.1
   undici@>=7.18.0 <7.30.1: ~7.30.1
+  # css-select@6.0.0 (via svgo, via astro) depends on css-what ^7.0.0; 8.x only drops CommonJS, which Node 24 can require
+  css-what@<8.1.0: ^8.1.0
+  # miniflare@5.20261012.0-beta (via wrangler) pins ws@8.21.0
+  ws@>=8.0.0 <8.23.0: ^8.23.0
