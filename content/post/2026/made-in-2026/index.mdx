@@ -9,31 +9,37 @@ toc: true
 tags: []
 ---
 
-今年は例年になく手を動かした年だった。といっても、[以前の記事](/post/2026/10/24/where-humans-spend-time/)にも書いたとおり、自分でコードを書くことはほとんどなくなっていて、手を動かしたのはだいたい Claude Code の方。そのぶん、作りたいと思ったものを思ったその日に形にできるようになって、気づいたらリポジトリがかなり増えていた。
+今年はたくさんツールを作った。といっても、[以前の記事](/post/2026/10/24/where-humans-spend-time/)にも書いたとおり、自分でコードを書くことはなく Coding agent に指示を出しただけ。仕事でも Coding agent を使い倒すなかで、自分の AI の使い方に課題が見つかれば、それをツールにした。ターミナルも Ghostty→Ghostty+Herdr→Rex と移り、そのたびに要るツールが出てきた。AI を使って仕事をはかどらせるためにツールを作り、そのツールのためにまたツールを作り、と続けていたら、気づいたらリポジトリがかなり増えていた。
 
-年の瀬なので、今年新しく作ったものと、昔作ったものを作り直したものをまとめておく。順番は作った時期ではなく、引きが強そうな順にした。
+https://committed.top/dev/babarot
+
+年の瀬なので、今年新しく作ったものと、昔作ったものを作り直したものをまとめておく。
 
 ## oksskolten
 
 [oksskolten](https://github.com/babarot/oksskolten) は、セルフホストで動かす RSS リーダー。今年作ったものの中ではいちばんスターが付いた。
 
+今年の頭から、Claude や OpenAI のブログのように必ず読みたいフィードや、セキュリティ関連の記事の配信など、購読したいものが増えていた。作り始めた当時は、有料の Feedly か、セルフホストで有名な RSS リーダーがいくつかあるくらいで、使っていて気持ちのいいものがなかった。X で情報を集めるのにも疲れていた。それで自分で作ることにした。AI 時代の働き方から出てきたニーズで作った、最初のプロダクトでもある。
+
 既存の RSS リーダーは、全文取得がフィードごとの設定になっていることが多く、要約や翻訳をしようとしてもフィードの抜粋しか手元にない。oksskolten は全記事について本文を取ってきて Markdown にして保存するので、要約、翻訳、記事とのチャット、全文検索を、抜粋ではなく記事の本文全体に対して行える。2月に private なリポジトリで作り始めて、3月に公開した。紹介用のサイト [oksskolten.com](https://oksskolten.com) も同じ月に作っている。
 
 :::img{scheme=light}
-![oksskolten の Inbox](https://gazo.dev/assets/ee6e5ad1-5053-455d-a9ed-49c350d437dd.png)
+![oksskolten の Inbox](https://gazo.dev/assets/69c65622-fac0-4b30-964b-6f94d2b40e1e.png)
 :::
 
 :::img{scheme=dark}
-![oksskolten の Inbox](https://gazo.dev/assets/78f8d0f6-3f9b-4c86-9b0c-654cf4cb4da1.png)
+![oksskolten の Inbox](https://gazo.dev/assets/7d3d3896-dc15-4823-89a8-6104313d8abb.png)
 :::
 
 https://zenn.dev/babarot/articles/ai-rss-reader-oksskolten
 
 ## gh-infra
 
-[gh-infra](https://github.com/babarot/gh-infra) は、GitHub のリポジトリ設定を YAML で書いて plan / apply する gh extension。Terraform の GitHub Provider でやることを、state ファイルなしでやる。
+[gh-infra](https://github.com/babarot/gh-infra) は、GitHub のリポジトリ設定を YAML で書いて plan / apply する gh extension。IaC のツールなので Terraform のように動くが、gh コマンドだけで完結し、state も持たない。
 
-個人のリポジトリを Terraform で管理するのは、state の置き場所から考えないといけないので重い。gh-infra は GitHub 側の今の状態を正として、YAML との差分を plan で見せる。ブランチ保護やラベルのような設定だけでなく、ファイルも複数のリポジトリにまとめて配れる。自分のリポジトリの設定は全部これで管理していて、今年いちばんリリースを出したツールでもある（40回）。
+今年はリポジトリをたくさん作りそうだった。そのたびに wiki を無効にする、Actions の設定を合わせる、といったリポジトリの設定をして回り、Go の CLI を作るときは CI や mise、tagpr の設定を同じテンプレートからコピーして回っていた。これを1か所から配れるようにしたかった。
+
+gh-infra は GitHub 側の今の状態を正として、YAML との差分を plan で見せる。ブランチ保護やラベルのような設定だけでなく、ファイルも複数のリポジトリにまとめて配れる。自分のリポジトリの設定は全部これで管理していて、今年いちばんリリースを出したツールでもある（40回）。
 
 :::img{scheme=light}
 ![gh-infra の plan と apply](https://gazo.dev/assets/65bd7e7c-02e1-4e9f-9567-abd23e70aa2e.gif)
@@ -59,7 +65,15 @@ DNS レコードやゾーンの設定、Access、Tunnel、それに Workers や 
 
 [claude-recall](https://github.com/babarot/claude-recall) は、Claude Code の過去のセッションを SQLite に溜めて、あとから探したり再開したりできるようにするツール。
 
-Claude Code はセッションの JSONL を一定期間で消してしまうので、「3つ前のタスクで何を決めたんだっけ」を後から追えない。claude-recall はセッションを SQLite に残し、Claude が MCP で過去のセッションを調べる、自分が TUI で探して再開する、Web UI で読む、の3通りで使える。4月に試作して一度止まり、9月末に再開して10月に v1.0.0 を出した。
+Coding agent に任せる作業が増えると、過去のセッションを読み返したい場面がしょっちゅう出てくる。
+
+- 1か月前に調べたことを、そのときのセッションから思い出したい
+- 別のセッションが何をしたかを、今のセッションの Claude に見てほしい（「このセッションを見て。設計を固めてからと言ったのに、コードを書き始めている」）
+- 別のセッションで出したフィードバックを、こちらの作業にも効かせたい
+- 前に似たことを別のやり方で進めていたので、それを探して参考にしてほしい
+- 終わったセッションの続きを、新しいセッションで引き継ぎたい（依頼文に「これまでの経緯は前のセッションの記録を claude-recall で読める」と書いておく）
+
+ところが Claude Code は、セッションの JSONL を一定期間で消してしまう。claude-recall はセッションを SQLite に残し、Claude が MCP で過去のセッションを調べる、自分が TUI で探して再開する、Web UI で読む、の3通りで使える。4月に試作して一度止まり、9月末に再開して10月に v1.0.0 を出した。
 
 ![recall の TUI でセッションを探して読む](https://gazo.dev/assets/7338f5c0-555a-4ad8-8300-2c6bdd8645ab.gif)
 
@@ -75,6 +89,80 @@ https://tellme.tokyo/post/2026/10/01/ai-agent-first-dotfiles/
 
 https://tellme.tokyo/post/2026/10/17/nix-dotfiles-dependencies/
 
+## tellme.tokyo
+
+最後に、このブログ。10月に Hugo から Astro に作り直して、Cloudflare Workers から配信するようにした。古くなった記事を書き換えずに追記や改訂の履歴で残す仕組みや、記事の英語版を置く仕組みも入れている。
+
+:::img{scheme=light}
+![tellme.tokyo](https://gazo.dev/assets/b1c64398-5f4a-464e-a179-2518bfb5cdc6.png)
+:::
+
+:::img{scheme=dark}
+![tellme.tokyo](https://gazo.dev/assets/cbe85c0d-caf0-4a32-9349-41dd9b01033a.png)
+:::
+
+## gh-mini
+
+[gh-mini](https://github.com/babarot/gh-mini) は、Markdown のディレクトリを、手元で動く小さな GitHub のように表示するツール。
+
+アラートや Mermaid、数式、ファイルツリーなど、GitHub と同じ見た目でローカルの Markdown を読める。開いたディレクトリは1つのポートでまとめて配信して、⌘K で切り替える。直前のコミットからの差分や、`guide.md` と `guide.ja.md` のような翻訳を並べて見る機能もある。10月に作り始めて、2か月で v0.6.0 まで来た。
+
+:::img{scheme=light}
+![gh-mini](https://gazo.dev/assets/ba06d14a-e2bd-4f4b-8f2f-c22180fe60c3.png)
+:::
+
+:::img{scheme=dark}
+![gh-mini](https://gazo.dev/assets/7ad71d48-eee7-4ef2-a5a7-ee47865ad940.png)
+:::
+
+## syno
+
+[syno](https://github.com/babarot/syno) は、Synology NAS の状態を読む CLI と MCP サーバー。DSM の Web UI を開かず、SSH もせず、DSM の Web API だけで状態を取る。
+
+`syno doctor` でストレージプール、ディスクの温度、DSM の更新、バックアップをまとめて点検できる。同じ機能を MCP と Claude Code のプラグインとして渡しているので、「NAS 大丈夫？」と Claude に聞けば答えてくれる。読み取り専用なので、変な操作をされる心配もない。
+
+https://zenn.dev/babarot/articles/synology-nas-cli-syno
+
+## gh-tidy
+
+[gh-tidy](https://github.com/babarot/gh-tidy) は、手元のクローンを最新に保って、終わった worktree やブランチを片付ける gh extension。
+
+コーディングエージェントにリポジトリを渡すと、デフォルトブランチが古いままのクローンから作業を始めてしまうことがある。gh-tidy は自分のクローンを1画面に並べて、pull できるもの、変更が残っているもの、終わった worktree を見せて、その場で pull や削除ができる。
+
+![gh-tidy でクローンを更新し、終わった worktree を片付ける](https://gazo.dev/assets/e1ca33dc-9ba5-4a8d-94b2-2c4e935ef8db.gif)
+
+## gomi
+
+[gomi](https://github.com/babarot/gomi) は、`rm` の代わりにファイルをゴミ箱に移す CLI。昔から作っているものだが、今年は v1.6.2 から v1.14.0 まで14回リリースした。
+
+春はテストとリファクタで足場を固めて、10月に TUI をまとめて直した（期間やサイズでの絞り込み、`--dry-run`、テーマ、高さの設定）。11月には Tokyo Night のテーマも入れている。
+
+![gomi のデモ](https://gazo.dev/assets/ef45759b-70de-44b0-b5d2-c366d639af97.gif)
+
+https://gomi.dev
+
+## naminator
+
+[naminator](https://github.com/babarot/naminator) は、写真を EXIF の撮影日時でリネームするコマンド。2023年に作ったもので、今年は書き直しではなく積み重ねで、exiftool を並列で呼ぶようにして速くし、リネーム後のパスを一覧やツリーで確認できる対話的な画面を足した。
+
+![naminator でリネーム後のパスをツリーで確認する](https://gazo.dev/assets/157f9cf0-8b90-4920-a180-4ba2df2c85ea.gif)
+
+## drop
+
+[drop](https://github.com/babarot/drop) は、自分や AI が作った HTML のページを置いておく場所。Cloudflare の Workers、D1、R2 で動き、ページにはバージョンの履歴が付く。
+
+AI に何かを調べさせると、結果を HTML で返してくることが増えた。それを置いておく場所がなかったので作った。drop にも MCP サーバーがあって、エージェントが作ったページを、Claude Code のセッションの中からそのまま drop に置ける。ページの検索や読み取り、新しいバージョンの保存、フォルダの整理、公開や共有まで、管理画面でできることはエージェントからも全部できる。こちらも、MCP クライアントから connect してブラウザでサインインすれば使える。
+
+やっていることは Claude の artifacts とほとんど同じ。違うのは、ページが自分の Cloudflare アカウントに置かれることと、Claude に限らず MCP のクライアントならどれからでも使えること。公開の仕方にもこだわっていて、公開したページは見る側からは1枚ずつ独立したページにしか見えず、ほかのページや一覧にはたどり着けない。期限付きの共有リンクも出せる。
+
+## r2-image-hosting
+
+[r2-image-hosting](https://github.com/babarot/r2-image-hosting) は、自分の Cloudflare アカウントに置く画像ホスティング。自分は gazo.dev というドメインで動かしていて、このブログに貼る画像はここに置いている。
+
+画像は R2 のカスタムドメインから直接配信するので、管理画面の Worker や D1 が止まっても画像は表示される。2月に[自宅 NAS で画像ホスティングをした話](/post/2026/02/08/obsidian-images-nas/)を書いたが、自前のサーバーを持たない形に寄せたのがこれ。
+
+リモートの MCP サーバーも付けていて、Claude Code や Codex、claude.ai のセッションの中から、エージェントがそのまま画像を上げられる。「この画像を上げて」と頼むと、エージェントが `create_upload` で1回だけ使えるアップロード用の URL を受け取り、そこにファイルを送って、公開 URL と Markdown を返してくる。この記事の GIF も、各リポジトリの README から拾ってこの流れで上げた。認証は、MCP クライアントから connect してブラウザでサインインすれば済むようにしている。
+
 ## gh-desk
 
 [gh-desk](https://github.com/babarot/gh-desk) は、自分を待っている PR をターミナルで一覧して、approve や merge までそのまま進める gh extension。
@@ -87,49 +175,17 @@ https://zenn.dev/babarot/articles/gh-desk-terminal-pr-review
 
 https://babarot.me/gh-desk/
 
-## gh-site
+## regomark
 
-{/* TODO: 開発が落ち着いたら、公開前に実際の機能に合わせて書き直す。スクリーンショットも入れる */}
+[regomark](https://github.com/babarot/regomark) は、Markdown の文書を rego のポリシーで検査する CLI。
 
-[gh-site](https://github.com/babarot/gh-site) は、GitHub の issue と PR を、手元で動く専用の Web UI で読んだり操作したりする gh extension。
+ADR を書くことが増えて、ADR の形を機械的にチェックしたくなった。gh-infra のようにリポジトリに同梱する使い方のサイトも、形や使ってほしくない表現を自動でレビューしたかった。仕事柄 conftest はよく使っていて信頼もしていたので、最初は remark で Markdown を JSON にして conftest に食わせていた。ただ、専用のツールにしたほうが先があると思って作ったのがこれ。
 
-[Rex](https://www.superlogical.com/rex/docs/) を使うようになって、Mac を家に置いたままモバイル端末から開発できるようになった。ブラウザも `rex open` で開けるが、開けるのは localhost のページだけなので、GitHub の issue や PR が見られない。そこで、`gh site` で起動したサーバーが、issue と PR の画面を localhost で配信するようにした。
+Markdown を行番号付きの JSON にして OPA で評価する。必須のセクションやリンク切れのような構造は rego で判定し、「この ADR に決定が2つ入っていないか」のような意味の判断は LLM に聞いて warning にだけ使う。
 
-一覧や詳細を見るだけでなく、コメント、行コメント付きのレビュー、通知を受信箱として読むこと、複数の issue や PR へのまとめての操作まで、ブラウザからできる。Claude Code や Copilot CLI に言葉で頼むこともできて、AI が操作を提案し、それを確かめてから自分で実行する。gh-desk が TUI で PR を速く捌くためのものなのに対して、こちらは issue も含めて、ターミナルのない場所から GitHub を扱うためのもの。
+レビューはなるべくしたくないし、形に問題がなければさっとマージしてしまいたい。レビューでいちばん指摘が出るのは形の部分なので、そこの最低限の品質を regomark が保証してくれるのはとても助かる。
 
-## claude-markdown-preview
-
-[claude-markdown-preview](https://github.com/babarot/claude-markdown-preview) は、Markdown のファイルを Claude Code のチャットの横のペインに表示する mod（Claude Code の画面に手を入れられるプラグイン）。
-
-Rex では、リモートのマシンの localhost で開いたページも、`rex open` で手元に転送して開ける。Markdown なら、リモートで [gh markdown-preview](https://github.com/yusukebe/gh-markdown-preview) を動かして、そのページを手元のブラウザで見ることもできる。claude-markdown-preview は、こうした転送の仕組みに頼らずに Markdown を読めるように作った mod。Claude Code の中に表示するので、ブラウザもポートも使わない。
-
-ファイルが書き換わるたびに表示し直すので、Claude に書かせている issue や PR の本文、計画を、書きながらプレビューできて便利。プロンプトでファイル名を出すか、Claude に見せてと頼めばペインが開く。12月11日に作って、その日のうちに v0.1.0 を出した。
-
-:::img{scheme=light}
-![Claude Code のチャットの横に、Markdown のプレビューを並べる](https://gazo.dev/assets/a0a1b324-b59a-413f-8750-11dd18827023.png)
-:::
-
-:::img{scheme=dark}
-![Claude Code のチャットの横に、Markdown のプレビューを並べる](https://gazo.dev/assets/14333d09-9786-421e-99f8-c02d53733aaf.png)
-:::
-
-## rex-workspaces
-
-[rex-workspaces](https://github.com/babarot/rex-workspaces) は、Rex のプラグイン。Git のリポジトリごとに Rex のセッションを作り、その中で worktree ごとにタブを開く。
-
-エージェントに作業を頼むときは、作業ごとに worktree を切っている。⌃⌘N で worktree を作ると、Claude Code とシェルが並んだタブが開く。タブを閉じれば worktree も消えるが、消すのは作業がすべて Git のどこかに残っているときだけ。コミットしていない変更や、ほかのブランチに載っていないコミット、中で動いているプロセスがあれば、worktree を残して理由を通知する。12月12日に作り始めて、13日に v0.1.0 を出した。
-
-![⌘N でリポジトリをセッションとして開き、⌃⌘N で worktree をタブに開く](https://gazo.dev/assets/998eb748-b7e7-4812-8fee-d99fefc892c5.gif)
-
-## gomi
-
-[gomi](https://github.com/babarot/gomi) は、`rm` の代わりにファイルをゴミ箱に移す CLI。昔から作っているものだが、今年は v1.6.2 から v1.14.0 まで14回リリースした。
-
-春はテストとリファクタで足場を固めて、10月に TUI をまとめて直した（期間やサイズでの絞り込み、`--dry-run`、テーマ、高さの設定）。11月には Tokyo Night のテーマも入れている。
-
-![gomi のデモ](https://gazo.dev/assets/ef45759b-70de-44b0-b5d2-c366d639af97.gif)
-
-https://gomi.dev
+https://zenn.dev/babarot/articles/regomark-adr-checker
 
 ## gist
 
@@ -149,28 +205,6 @@ https://zenn.dev/babarot/articles/gist-tui-bubbletea-v2
 
 ![zhist で履歴を絞り込み、リポジトリのスコープに切り替える](https://gazo.dev/assets/9a756abf-5576-4130-97ac-239e0d1e73cc.gif)
 
-## syno
-
-[syno](https://github.com/babarot/syno) は、Synology NAS の状態を読む CLI と MCP サーバー。DSM の Web UI を開かず、SSH もせず、DSM の Web API だけで状態を取る。
-
-`syno doctor` でストレージプール、ディスクの温度、DSM の更新、バックアップをまとめて点検できる。同じ機能を MCP と Claude Code のプラグインとして渡しているので、「NAS 大丈夫？」と Claude に聞けば答えてくれる。読み取り専用なので、変な操作をされる心配もない。
-
-https://zenn.dev/babarot/articles/synology-nas-cli-syno
-
-## gh-mini
-
-[gh-mini](https://github.com/babarot/gh-mini) は、Markdown のディレクトリを、手元で動く小さな GitHub のように表示するツール。
-
-アラートや Mermaid、数式、ファイルツリーなど、GitHub と同じ見た目でローカルの Markdown を読める。開いたディレクトリは1つのポートでまとめて配信して、⌘K で切り替える。直前のコミットからの差分や、`guide.md` と `guide.ja.md` のような翻訳を並べて見る機能もある。10月に作り始めて、2か月で v0.6.0 まで来た。
-
-:::img{scheme=light}
-![gh-mini](https://gazo.dev/assets/ba06d14a-e2bd-4f4b-8f2f-c22180fe60c3.png)
-:::
-
-:::img{scheme=dark}
-![gh-mini](https://gazo.dev/assets/7ad71d48-eee7-4ef2-a5a7-ee47865ad940.png)
-:::
-
 ## xxsv
 
 [xxsv](https://github.com/babarot/xxsv) は、CSV、TSV、LTSV、JSONL のファイルをブラウザで表として見るツール。
@@ -185,38 +219,6 @@ https://zenn.dev/babarot/articles/synology-nas-cli-syno
 ![xxsv で表をソートし、範囲を選択する](https://gazo.dev/assets/b75052dd-83c1-4627-a7d0-745c128b9f9e.png)
 :::
 
-## regomark
-
-[regomark](https://github.com/babarot/regomark) は、Markdown の文書を rego のポリシーで検査する CLI。
-
-Markdown を行番号付きの JSON にして OPA で評価する。必須のセクションやリンク切れのような構造は rego で判定し、「この ADR に決定が2つ入っていないか」のような意味の判断は LLM に聞いて warning にだけ使う。もともと conftest でやっていた ADR のチェックを、これに置き換えた。
-
-https://zenn.dev/babarot/articles/regomark-adr-checker
-
-## r2-image-hosting
-
-[r2-image-hosting](https://github.com/babarot/r2-image-hosting) は、自分の Cloudflare アカウントに置く画像ホスティング。自分は gazo.dev というドメインで動かしていて、このブログに貼る画像はここに置いている。
-
-画像は R2 のカスタムドメインから直接配信するので、管理画面の Worker や D1 が止まっても画像は表示される。2月に[自宅 NAS で画像ホスティングをした話](/post/2026/02/08/obsidian-images-nas/)を書いたが、自前のサーバーを持たない形に寄せたのがこれ。
-
-リモートの MCP サーバーも付けていて、Claude Code や Codex、claude.ai のセッションの中から、エージェントがそのまま画像を上げられる。「この画像を上げて」と頼むと、エージェントが `create_upload` で1回だけ使えるアップロード用の URL を受け取り、そこにファイルを送って、公開 URL と Markdown を返してくる。この記事の GIF も、各リポジトリの README から拾ってこの流れで上げた。認証は、MCP クライアントから connect してブラウザでサインインすれば済むようにしている。
-
-## drop
-
-[drop](https://github.com/babarot/drop) は、自分や AI が作った HTML のページを置いておく場所。Cloudflare の Workers、D1、R2 で動き、ページにはバージョンの履歴が付く。
-
-AI に何かを調べさせると、結果を HTML で返してくることが増えた。それを置いておく場所がなかったので作った。drop にも MCP サーバーがあって、エージェントが作ったページを、Claude Code のセッションの中からそのまま drop に置ける。ページの検索や読み取り、新しいバージョンの保存、フォルダの整理、公開や共有まで、管理画面でできることはエージェントからも全部できる。こちらも、MCP クライアントから connect してブラウザでサインインすれば使える。
-
-やっていることは Claude の artifacts とほとんど同じ。違うのは、ページが自分の Cloudflare アカウントに置かれることと、Claude に限らず MCP のクライアントならどれからでも使えること。公開の仕方にもこだわっていて、公開したページは見る側からは1枚ずつ独立したページにしか見えず、ほかのページや一覧にはたどり着けない。期限付きの共有リンクも出せる。
-
-## gh-tidy
-
-[gh-tidy](https://github.com/babarot/gh-tidy) は、手元のクローンを最新に保って、終わった worktree やブランチを片付ける gh extension。
-
-コーディングエージェントにリポジトリを渡すと、デフォルトブランチが古いままのクローンから作業を始めてしまうことがある。gh-tidy は自分のクローンを1画面に並べて、pull できるもの、変更が残っているもの、終わった worktree を見せて、その場で pull や削除ができる。
-
-![gh-tidy でクローンを更新し、終わった worktree を片付ける](https://gazo.dev/assets/e1ca33dc-9ba5-4a8d-94b2-2c4e935ef8db.gif)
-
 ## tfx
 
 [tfx](https://github.com/babarot/tfx) は、ターミナルで動く2ペインのファイルマネージャー。手元のディスクと SMB でマウントした NAS の間で、ファイルを1キーでコピーや移動ができる。
@@ -225,23 +227,39 @@ Windows の[あふｗ](https://afxw.sakura.ne.jp/)にならっていて、名前
 
 ![tfx で2つのペインの間でファイルをコピーする](https://gazo.dev/assets/18a85df8-c2ac-46a6-961e-d398c4dd169b.gif)
 
-## naminator
+## claude-markdown-preview
 
-[naminator](https://github.com/babarot/naminator) は、写真を EXIF の撮影日時でリネームするコマンド。2023年に作ったもので、今年は書き直しではなく積み重ねで、exiftool を並列で呼ぶようにして速くし、リネーム後のパスを一覧やツリーで確認できる対話的な画面を足した。
+[claude-markdown-preview](https://github.com/babarot/claude-markdown-preview) は、Markdown のファイルを Claude Code のチャットの横のペインに表示する mod（Claude Code の画面に手を入れられるプラグイン）。
 
-![naminator でリネーム後のパスをツリーで確認する](https://gazo.dev/assets/157f9cf0-8b90-4920-a180-4ba2df2c85ea.gif)
+[Rex](https://www.superlogical.com/rex/docs/) では、リモートのマシンの localhost で開いたページも、`rex open` で手元に転送して開ける。Markdown なら、リモートで [gh markdown-preview](https://github.com/yusukebe/gh-markdown-preview) を動かして、そのページを手元のブラウザで見ることもできる。claude-markdown-preview は、こうした転送の仕組みに頼らずに Markdown を読めるように作った mod。Claude Code の中に表示するので、ブラウザもポートも使わない。
 
-## tellme.tokyo
-
-最後に、このブログ。10月に Hugo から Astro に作り直して、Cloudflare Workers から配信するようにした。古くなった記事を書き換えずに追記や改訂の履歴で残す仕組みや、記事の英語版を置く仕組みも入れている。
+ファイルが書き換わるたびに表示し直すので、Claude に書かせている issue や PR の本文、計画を、書きながらプレビューできて便利。プロンプトでファイル名を出すか、Claude に見せてと頼めばペインが開く。12月11日に作って、その日のうちに v0.1.0 を出した。
 
 :::img{scheme=light}
-![tellme.tokyo](https://gazo.dev/assets/b1c64398-5f4a-464e-a179-2518bfb5cdc6.png)
+![Claude Code のチャットの横に、Markdown のプレビューを並べる](https://gazo.dev/assets/a0a1b324-b59a-413f-8750-11dd18827023.png)
 :::
 
 :::img{scheme=dark}
-![tellme.tokyo](https://gazo.dev/assets/cbe85c0d-caf0-4a32-9349-41dd9b01033a.png)
+![Claude Code のチャットの横に、Markdown のプレビューを並べる](https://gazo.dev/assets/14333d09-9786-421e-99f8-c02d53733aaf.png)
 :::
+
+## rex-workspaces
+
+[rex-workspaces](https://github.com/babarot/rex-workspaces) は、Rex のプラグイン。Git のリポジトリごとに Rex のセッションを作り、その中で worktree ごとにタブを開く。
+
+エージェントに作業を頼むときは、作業ごとに worktree を切っている。⌃⌘N で worktree を作ると、Claude Code とシェルが並んだタブが開く。タブを閉じれば worktree も消えるが、消すのは作業がすべて Git のどこかに残っているときだけ。コミットしていない変更や、ほかのブランチに載っていないコミット、中で動いているプロセスがあれば、worktree を残して理由を通知する。12月12日に作り始めて、13日に v0.1.0 を出した。
+
+![⌘N でリポジトリをセッションとして開き、⌃⌘N で worktree をタブに開く](https://gazo.dev/assets/998eb748-b7e7-4812-8fee-d99fefc892c5.gif)
+
+## gh-site
+
+{/* TODO: 開発が落ち着いたら、公開前に実際の機能に合わせて書き直す。スクリーンショットも入れる */}
+
+[gh-site](https://github.com/babarot/gh-site) は、GitHub の issue と PR を、手元で動く専用の Web UI で読んだり操作したりする gh extension。
+
+Rex を使うようになって、Mac を家に置いたままモバイル端末から開発できるようになった。ブラウザも `rex open` で開けるが、開けるのは localhost のページだけなので、GitHub の issue や PR が見られない。そこで、`gh site` で起動したサーバーが、issue と PR の画面を localhost で配信するようにした。
+
+一覧や詳細を見るだけでなく、コメント、行コメント付きのレビュー、通知を受信箱として読むこと、複数の issue や PR へのまとめての操作まで、ブラウザからできる。Claude Code や Copilot CLI に言葉で頼むこともできて、AI が操作を提案し、それを確かめてから自分で実行する。gh-desk が TUI で PR を速く捌くためのものなのに対して、こちらは issue も含めて、ターミナルのない場所から GitHub を扱うためのもの。
 
 ## おわりに
 
