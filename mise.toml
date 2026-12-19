@@ -37,7 +37,7 @@ quiet = true
 
 [tasks.post]
 depends = ["install"]
-description = "List posts by front matter, or edit or open the ones picked with fzf (help: mise run post --help)"
+description = "List posts by a query, or edit or open the ones picked with fzf (help: mise run post --help)"
 run = "node tools/post.ts"
 # Hand the arguments to post.ts as typed; usage below only feeds completion
 raw_args = true
@@ -45,26 +45,14 @@ usage = """
 arg "<command>" help="what to do" {
   choices "ls" "edit" "open" "tags" "check"
 }
-arg "[query]..." help="edit, open: fzf's first input" var=#true
-flag "--draft" help="drafts"
-flag "--published" help="published posts"
-flag "--hidden" help="hidden posts"
-flag "--all" help="every state, hidden too"
-flag "--tag <name>" help="has the tag (repeatable: all of them)" var=#true
-flag "--since <date>" help="from this date, as a prefix: 2020, 2023-06"
-flag "--until <date>" help="up to this date, as a prefix"
-flag "--grep <pattern>" help="the source matches (rg)"
-flag "--sort <by>" help="default: date" {
-  choices "date" "title"
-}
-flag "--reverse" help="reverse the order"
+arg "[query]..." help="words for fzf, and qualifiers: is:draft tag:go since:2024 until: grep: sort:-date" var=#true
 flag "--format <format>" help="ls: default tsv" {
   choices "tsv" "json" "path"
 }
-flag "--no-fzf" help="edit, open: every post that passes the filters"
+flag "--no-fzf" help="edit, open: every post that matches the query"
 flag "--fix" help="check: add the missing keys and put them in order"
 flag "-h --help" help="show the help"
-complete "name" run="node {{config_root}}/tools/post.ts tags --all"
+complete "query" run="node {{config_root}}/tools/post.ts _complete"
 """
 # fzf and the editor need the terminal
 raw = true
