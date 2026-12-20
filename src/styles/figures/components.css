@@ -108,8 +108,11 @@
   margin-left: 0.6rem;
 }
 
+/* margin: 0 overrides the article's spacing between list items, which
+   would break the lines between siblings */
 .fig .tree li {
   position: relative;
+  margin: 0;
   padding-left: 1.4rem;
 }
 
@@ -152,6 +155,38 @@
 
 .fig .tree .row > b {
   font-weight: 600;
+}
+
+/* .tree.cols: what follows an item's name (a .note, a .tag) lines up in a
+   second column, one column per directory: each <ul> is a grid of two
+   tracks that its items and their rows share as subgrids, so the width of
+   the name column is that of the longest name among the siblings. */
+.fig .tree.cols ul {
+  display: grid;
+  grid-template-columns: max-content auto;
+  column-gap: 0.8rem;
+}
+
+.fig .tree.cols ul > li,
+.fig .tree.cols ul > li > .row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+/* a nested list spans both tracks; contain keeps its width out of the
+   parent's columns, which are sized by the parent's own names alone */
+.fig .tree.cols ul > li > ul {
+  grid-column: 1 / -1;
+  contain: inline-size;
+}
+
+.fig .tree.cols ul > li > .row > :first-child {
+  grid-column: 1;
+}
+
+.fig .tree.cols ul > li > .row > :not(:first-child) {
+  grid-column: 2;
 }
 
 /* .status: an outcome with a mark, readable without the color:
