@@ -1,0 +1,22 @@
+# Synced from babarot/github-config. Only security updates: the limit
+# of 0 stops version updates, while security updates still take the
+# labels and the group below.
+# Labels are managed by github-config, which deletes the labels it does
+# not define, so every update sets ones it defines.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 0
+    labels:
+      - dependencies
+      - changelog/skip
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
