@@ -1,0 +1,28 @@
+<ul class="tree cols">
+  <li>
+    <div class="row"><b>github-config</b></div>
+    <ul>
+      <li>
+        <div class="row"><code>.github/workflows/</code></div>
+        <ul>
+          <li><div class="row"><code>plan.yaml</code><span class="note">PR で plan して、結果をコメントする</span></div></li>
+          <li><div class="row"><code>apply.yaml</code><span class="note">merge したら apply する</span></div></li>
+          <li><div class="row"><code>import.yaml</code><span class="note">毎週、未管理のリポジトリを PR にする</span></div></li>
+        </ul>
+      </li>
+      <li>
+        <div class="row"><code>templates/</code></div>
+        <ul>
+          <li><div class="row"><code>common/</code><span class="note">どの言語でも同じファイル（.tagpr、PR テンプレート、配る workflow）</span></div></li>
+          <li><div class="row"><code>go/</code><span class="note">Go 用（.gitignore、PR ラベラーの設定）</span></div></li>
+          <li><div class="row"><code>npm/</code><span class="note">npm 用（Dependabot の設定）</span></div></li>
+        </ul>
+      </li>
+      <li><div class="row"><code>adr.yaml</code><span class="note">ADR を持つリポジトリに配る FileSet</span></div></li>
+      <li><div class="row"><code>github-config.yaml</code><span class="note">github-config 自身</span></div></li>
+      <li><div class="row"><code>gomi.yaml</code><span class="note">1 リポジトリにつき 1 ファイル</span></div></li>
+      <li><div class="row"><code>afx.yaml</code></div></li>
+      <li><div class="row">...</div></li>
+    </ul>
+  </li>
+</ul>

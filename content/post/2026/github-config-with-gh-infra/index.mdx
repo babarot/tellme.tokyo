@@ -1,0 +1,410 @@
+---
+title: gh-infra で GitHub リポジトリを管理する
+date: 2026-12-20
+slug: github-config-with-gh-infra
+description: ""
+draft: true
+hidden: false
+toc: true
+tags:
+  - github
+  - gh-infra
+---
+
+GitHub のリポジトリが増えてくると、設定がだんだんばらけてくる。新しく作ったリポジトリには最近の設定が入っているが、数年前に作ったものは当時のまま。Actions の SHA pinning を全部で有効にしたいと思っても、設定画面を1つずつ開いて回るしかないし、どれが対応済みなのかも開いてみるまで分からない。
+
+これをコードで管理したくて [gh-infra](https://github.com/babarot/gh-infra) を作った。YAML にリポジトリのあるべき姿を書いて、`plan` で差分を見てから `apply` する、Terraform のような CLI。
+
+[以前の記事](https://zenn.dev/babarot/articles/github-as-code-with-gh-infra)では紹介を書いたので、この記事では自分の使い方を書いてみる。自分のリポジトリは github-config という非公開のリポジトリで管理しているので、その中身を抜粋しながら書く。
+
+https://babarot.me/gh-infra
+
+## github-config の構成
+
+github-config では、GitHub の設定画面は見るだけにして、変えたいことがあれば github-config に PR を出す、という運用をしている。そのために、fork と archived を除いた自分のリポジトリは全部マニフェストを持つ。今は76個ある。
+
+ディレクトリはこうなっている。
+
+<Partial name="repo-tree" />
+
+### 1リポジトリ1ファイル
+
+マニフェストは、リポジトリごとに `<repo>.yaml` を1つ置いている。中身は、リポジトリの設定（`Repository`）と、そのリポジトリに配るファイル（`File`）の2つ。たとえば gomi はこうなっている（抜粋）。
+
+```yaml
+apiVersion: gh-infra/v1
+kind: Repository
+metadata:
+  name: gomi
+  owner: babarot
+reconcile:
+  labels: authoritative
+spec:
+  description: 🗑️ Your UNIX rm command with a safety net!
+  homepage: https://gomi.dev
+  visibility: public
+  labels:
+  - name: kind/bug
+    description: A bug; unintended behavior
+    color: 425df5
+  ...
+  release_immutability: true
+  actions:
+    enabled: true
+    sha_pinning_required: true
+    workflow_permissions: read
+    # Also allows Actions to create PRs; tagpr needs it to open release PRs.
+    can_approve_pull_requests: true
+```
+
+```yaml
+apiVersion: gh-infra/v1
+kind: File
+metadata:
+  owner: babarot
+  name: gomi
+spec:
+  files:
+    - path: .tagpr
+      source: ./templates/common/.tagpr
+      vars:
+        vPrefix: "true"
+        versionFile: VERSION,README.md
+        breakingChange: major
+        release: "draft"
+    - path: .github/workflows/pr-labeler.yaml
+      source: ./templates/common/.github/workflows/pr-labeler.yaml
+    ...
+  via: pull_request
+```
+
+[以前の記事](https://zenn.dev/babarot/articles/github-as-code-with-gh-infra)では、複数のリポジトリに同じ設定をまとめて当てる `RepositorySet` も紹介したが、github-config では使っていない。
+
+{/* TODO: RepositorySet から 1 リポジトリ 1 ファイルに移した理由を書く */}
+
+`can_approve_pull_requests` のように値がリポジトリによって違う設定には、なぜその値なのかをコメントで残している。これは GitHub の画面だと「Allow GitHub Actions to create and approve pull requests」で、PR を作る権限も兼ねている。tagpr がリリースの PR を作るリポジトリだけ `true` にして、ほかは `false` にしている。画面で設定していたころは、なぜここだけ有効なのかを後から知る手段がなかった。
+
+もう1つ、gomi の `reconcile.labels: authoritative` は、マニフェストに書いていないラベルを apply で消す指定。画面で足したラベルも次の apply で消えるので、ラベルを足すときも github-config に PR を出すことになる。設定画面を見るだけにする、という運用をラベルにも当てはめている。
+
+### templates に置くもの、置かないもの
+
+`templates/` には、どのリポジトリでも同じであるべきファイルだけを置いている。tagpr の設定、PR テンプレート、リリースノートの分類（`.github/release.yml`）、PR にラベルを付ける workflow、workflow の lint くらい。
+
+逆に、build や test や release の workflow は置いていない。同じ Go の CLI でも、テストの仕方やリリースの成果物はリポジトリごとにけっこう違うので、各リポジトリに持たせている。以前は Go 用の Makefile も配っていたが、タスクを mise で回すようにしたのを機にやめた。
+
+揃えたいファイルにも、リポジトリごとの小さな違いはある。それはテンプレートを1枚のままにして、違いだけを各マニフェストに書いている。
+
+- `vars`: 上の gomi の `.tagpr` がそう。`breakingChange` は v1 以降なら `major`、v1 より前なら `minor` にしていて、テンプレートがこの値を見て tagpr の `majorLabels` と `minorLabels` を書き分ける。v0.3 の破壊的変更は v0.4 になる
+- `patches`: vars で表せない違いは unified diff で書く。npm のリポジトリには Dependabot の設定をテンプレートで配っているが、あるリポジトリだけ「このパッケージのメジャーは手で上げる」という除外がある。これをテンプレートに足すとテンプレートが特定のリポジトリの事情だらけになるので、そのリポジトリのマニフェストに書いている。テンプレートを変えて patch が当たらなくなったら、plan が失敗して教えてくれる
+
+### 新しいリポジトリは schedule で import する
+
+全部のリポジトリを管理すると決めても、新しく作ったリポジトリを載せ忘れたら意味がない。なので、Import という workflow を schedule（cron）で毎週月曜に走らせている。
+
+やっていることは3つ。
+
+1. `gh repo list` で fork と archived 以外のリポジトリを並べ、マニフェストがないものを探す
+2. 見つかったら、`gh infra import` の出力をマニフェストにして `import/<name>` というブランチで PR を出す
+3. 逆に、リポジトリが消えたか archived になったのにマニフェストが残っていたら、警告を出す
+
+PR の本文には、merge する前に直すことを書いておく。import の出力は今の設定をそのまま書き出しただけなので、ラベルを `authoritative` にする、SHA pinning を有効にする、といった github-config の決まりに合わせるのは自分の仕事になる。管理したくないリポジトリは、PR を閉じてブランチだけ残しておけば、次からは飛ばされる。
+
+リポジトリを作ったことを忘れていても、月曜には PR が来ているというわけ。
+
+## CI で plan と apply をどう回しているか
+
+PR で plan を読み、merge で apply する。手元から apply はしない。
+
+### 手元で見る plan と、CI が読む plan
+
+gh-infra の plan と apply は、端末で動かすか CI で動かすかで出力の形を変えられる。
+
+端末で動かすと、リポジトリごとの進み具合を表示しながら plan し、apply の前には適用してよいかを聞いてくる。手元で使うのは、全部のリポジトリを plan して今の状態を確かめるときくらい。
+
+:::img{scheme=light}
+![gh-infra の plan と apply](https://gazo.dev/assets/65bd7e7c-02e1-4e9f-9567-abd23e70aa2e.gif)
+:::
+
+:::img{scheme=dark}
+![gh-infra の plan と apply](https://gazo.dev/assets/677c5f97-6d9f-489c-8222-1588d65faac6.gif)
+:::
+
+CI では、端末向けの表示の代わりに、shell で扱いやすい形で出力させる。`-o json` を付けると、変更の一覧が JSON で出るので、jq で差分のあるリポジトリだけを拾ったり、件数を数えたりできる。
+
+```console
+$ gh infra plan gomi.yaml -o json
+{
+  "format_version": 1,
+  "command": "plan",
+  "summary": {
+    "create": 1,
+    "update": 0,
+    "delete": 1
+  },
+  "changes": [
+    {
+      "target": "babarot/gomi",
+      "resource": "Label",
+      "action": "create",
+      "name": "no-update-changelog",
+      "after": "#ededed \"Used in case of no need to update changelog\""
+    },
+    {
+      "target": "babarot/gomi",
+      "resource": "Label",
+      "action": "delete",
+      "name": "dependencies",
+      "before": "#0366d6 \"Updates a dependency; set by Dependabot\" (4 issues/PRs, last used 1h ago)"
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "api": {
+    "calls": 22,
+    ...
+  }
+}
+```
+
+これは記事を書きながら gomi を plan した結果で、Dependabot が作った `dependencies` ラベルがマニフェストになかったので、消す差分として出ている。最後の `api` には、この plan で API を何回呼んだかが入る（後の節で書く）。
+
+github-config の Plan で使っているのは `-o markdown` のほう。plan の結果を GitHub の PR のコメントに書きたいので、そのまま貼れる Markdown で出している。`--detailed-exitcode` を付けると、差分があるときは終了コード 2 で終わる。
+
+```console
+$ NO_COLOR=1 gh infra plan gomi.yaml -o markdown --detailed-exitcode
+### Plan: 1 to create, 0 to update, 1 to destroy
+
+<details><summary><code>babarot/gomi</code>: 1 to create, 1 to destroy</summary>
+
+| | Resource | Name | Change | Before | After |
+|---|---|---|---|---|---|
+| + | Label | <code>no-update-changelog</code> |  |  | <code>#ededed &#34;Used in case of no need to update changelog&#34;</code> |
+| - | Label | <code>dependencies</code> |  | <code>#0366d6 &#34;Updates a dependency; set by Dependabot&#34; (4 issues/PRs, last used 1h ago)</code> |  |
+
+</details>
+$ echo $?
+2
+```
+
+apply のほうは `--auto-approve` を付けると、確認を聞かずに適用する。Apply の workflow はこれで動かしている。
+
+### PR で plan して、結果をコメントする
+
+PR を出すと Plan の workflow が走る。中身はおおよそこうなっている。
+
+```yaml
+- uses: actions/checkout@<sha> # v7.0.1
+  with:
+    fetch-depth: 0
+    persist-credentials: false
+- run: gh extension install babarot/gh-infra --pin v0.24.0
+- name: Plan
+  env:
+    BASE_REF: ${{ github.base_ref }}
+    GH_TOKEN: ${{ secrets.GH_INFRA_TOKEN }}
+  run: |
+    base="origin/${BASE_REF}"
+    if git diff --quiet "$base...HEAD" -- . ':!README.md'; then
+      echo "Only README.md changed; nothing to plan."
+      exit
+    elif git diff --quiet "$base...HEAD" -- . ':!README.md' ':!.github/**'; then
+      args=(github-config.yaml)
+    else
+      args=(. --changed-since "$base")
+    fi
+    NO_COLOR=1 gh infra plan "${args[@]}" -o markdown | tee "$RUNNER_TEMP/plan.md"
+```
+
+ポイントは3つ。
+
+1. plan する範囲を PR の中身で変えている
+    - README だけの PR は、何も plan しない
+    - `.github/` の workflow だけを変えた PR は、リポジトリの設定を何も変えない。ただ workflow を壊していないかは確かめたいので、`github-config.yaml` だけを plan する
+    - それ以外は `--changed-since` に任せる（次の節で書く）
+2. gh-infra のバージョンを `--pin` で固定している
+    - gh-infra の新しいバージョンを出しても、github-config の plan と apply がいきなり変わることはない
+    - 上げるときは、3つの workflow の `--pin` を直す PR を出し、その PR の plan で今のマニフェストが通ることを確かめてから merge する
+3. 結果を PR のコメントに書いている
+    - 最初は Actions のログを開いて読んでいたが、色のエスケープだらけで読みにくかった。`-o markdown` を入れて、リポジトリごとに折りたたまれた変更の表をコメントにした
+    - コメントは PR に1つだけにしている。印（`<!-- gh-infra-plan -->`）で始まるコメントを探して、あれば上書きし、なければ作る
+    - 最後の push で何も plan しなかったときも、前の plan のコメントを「plan するものはない」に上書きして、古い plan を残さない
+    - plan が失敗したときは、エラーの出力をそのままコメントに書く
+
+{/* TODO: plan のコメントのスクリーンショットを gazo.dev に置いて差し込む */}
+
+plan の終了コードは `--detailed-exitcode` で見ている。差分なしは 0、エラーは 1、差分ありは 2。それまでの `--ci` は、差分があっても plan が失敗しても同じ 1 を返していたので、rate limit で plan が落ちたのか、apply すべき差分があるのかを CI で見分けられなかった。
+
+### merge したら apply する
+
+PR を merge すると、Apply の workflow が走る。
+
+```yaml
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: Repos to apply, separated by spaces (e.g. "afx enhancd"). Empty applies all.
+
+concurrency:
+  group: gh-infra-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    steps:
+      ...
+      - name: Apply changed manifests
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ secrets.GH_INFRA_TOKEN }}
+        run: gh infra apply . --changed-since "$BEFORE" --auto-approve
+```
+
+肝となるのは `--changed-since "$BEFORE"`。push の前の main のコミットと比べるので、merge した PR が変えたものだけが apply される。PR で plan したものと同じ範囲になる。
+
+`concurrency` で、apply が2つ同時に走らないようにしている。PR を続けて merge すると、前の apply が終わるまで次は待つ。途中で止めると中途半端な状態になるので、`cancel-in-progress` は `false` にしている。
+
+全部を apply したいときや、特定のリポジトリだけを apply し直したいときは、手で走らせる。
+
+```console
+$ gh workflow run Apply -f targets="afx enhancd"
+```
+
+### plan を通らない変更は main に入れない
+
+merge で apply するなら、plan を通っていない変更が main に入るとまずい。そのまま apply されてしまう。
+
+なので github-config 自身も github-config で管理していて、`github-config.yaml` の ruleset で、plan のチェックが通った PR しか main に入らないようにしている。
+
+```yaml
+rulesets:
+# Every change to main goes through a PR whose Plan passed, since merging
+# applies the changed manifests.
+- name: main-protection
+  target: branch
+  enforcement: active
+  conditions:
+    ref_name:
+      include:
+      - ~DEFAULT_BRANCH
+  rules:
+    pull_request:
+      required_approving_review_count: 0
+    required_status_checks:
+      contexts:
+      - context: plan
+        app: github-actions
+    non_fast_forward: true
+```
+
+自分しかいないリポジトリなので、approve がなくても merge できるようにしている。merge の条件は plan が通ることだけ。この ruleset 自体を変えるときも PR を出して plan を通すので、守りを外す変更も plan のコメントに出る。
+
+### トークンは2種類使い分ける
+
+workflow の中では、トークンを2種類使い分けている。
+
+- `GH_INFRA_TOKEN`: 自分のアカウントで発行したトークン。ほかのリポジトリの設定を読み書きするので、plan と apply と import はこれで動かす
+- `GITHUB_TOKEN`: workflow に自動で渡されるトークン。github-config 自身のことしかできないので、gh-infra のインストールと PR へのコメントだけに使う
+
+Import が PR を出すときも `GH_INFRA_TOKEN` を使っている。`GITHUB_TOKEN` で push したブランチや作った PR では、ほかの workflow が起動しない。Import の PR に Plan を走らせるには、`GH_INFRA_TOKEN` で出す必要がある。
+
+## API の使用量をどう抑えているか
+
+PR が変えたものだけを見る、というのが基本の方針。全部を plan するのは、手で走らせるときだけにしている。
+
+### 枠は自分と共有している
+
+`GH_INFRA_TOKEN` は自分のアカウントのトークンなので、GitHub API の 5,000回/時の枠を自分と共有している。自分といっても、最近 `gh` を叩いているのはほとんど Claude Code なので、実際には AI と取り合っている。
+
+一方で、60リポジトリくらいを全部 plan すると、1回で2,000回近く使う。PR に push するたびにこれをやると、1時間の枠の4割が一度に消える。2回か3回 push しただけで、手元の `gh` が止まりかねない。
+
+### 変えたものだけを plan する
+
+最初は、変わったマニフェストを workflow の中の shell で選んでいた。`git diff --name-only` で変わったファイルを拾い、テンプレートが変わっていたら、それを使うマニフェストを `grep "source: ./<path>"` で探す。ただ、これは全部のマニフェストが同じ書き方で `source:` を書いている前提で、書き方が少し違うだけで漏れる。
+
+gh-infra は、どのマニフェストがどのファイルを読むかをもう知っている。なので本体で選ぶ方が正確だと考えて、`--changed-since` を入れた。指定した ref から変わったマニフェストと、変わったテンプレートや patch のファイルを読んでいるマニフェストだけを plan する。
+
+```console
+$ echo "# test" >> templates/go/Makefile
+$ gh infra plan --changed-since HEAD .
+Reading desired state from . ...
+Planning 5 of 77 resources changed since HEAD ...
+```
+
+これは入れたときに試したもので、当時はまだ配っていた Go 用の Makefile のテンプレートを1行変えると、それを使っている5個だけが plan された。何も変わっていなければ、API は1回も呼ばない。workflow の側は、33行あった選ぶための shell を消して、Apply の7行が1行になった。
+
+1つのマニフェストを変えた PR なら、plan は1リポジトリ分の API で済む。テンプレートを変えた PR でも、そのテンプレートを使っているリポジトリの分だけになる。
+
+### 読む設定を減らす
+
+もう1つ効いているのが、マニフェストに書いた設定だけを読むようにしたこと。それまでの gh-infra は、マニフェストが何を書いていても、リポジトリの設定を全部読んでいた。
+
+`actions` と `security` しか書いていないマニフェストなら、ラベルや ruleset や branch protection は読まなくてよい。書いていない設定の分だけ API が減る。ほとんどの設定を書いているマニフェストで試したときは、25回が20回になった。
+
+これには副作用もあって、トークンに要る権限も、マニフェストに書いた設定を読むのに要るものだけになった。それまでは、どのマニフェストも secrets を書いていないのに、secrets を読む権限がないトークンだと全部の plan が失敗していた。
+
+### それでも当たったら待つ
+
+手で全部を plan することはあるし、そのあいだに手元で AI が `gh` を叩いていることもある。それで rate limit に当たったときの扱いも、まとめて直した。
+
+- 同時に動かす `gh` のプロセスを8本までにした。それまでは上限がなく、100本近くが同時に動いて、GitHub の secondary rate limit に当たっていた
+- rate limit に当たったら、失敗せずに待つようにした。secondary rate limit なら1分から倍々で、primary rate limit ならリセットの時刻まで待つ。ただし15分を超えるなら待たずに失敗する
+- 最後に、API を何回呼んだかと残りの枠を表示するようにした
+
+```console
+GitHub API: 57 calls; remaining core 5,000/5,000, graphql 4,999/5,000
+```
+
+使用量の表示は地味だが、入れてよかった。全部を plan すると何回かかるのかは、それまで rate limit に当たってはじめて分かっていた。
+
+## 1つの PR で全部のリポジトリに配る
+
+こうして回していると、全部のリポジトリに同じ変更を入れる作業がかなり楽になった。手でやるなら、リポジトリを1つずつ clone して、ブランチを切って、同じ修正をして、PR を出して、を数十回繰り返すことになる。今は github-config に PR を1本出すだけで済む。
+
+たとえば最近だと、こんなことがあった。
+
+- PR にラベルを付ける workflow を、`pull_request_target` から `pull_request` で動くように変えた。テンプレートを1つ直して merge すると、配っている25個のリポジトリに、それぞれ同期の PR が届いた
+- tagpr でリリースしている24個のリポジトリで、immutable release を有効にした。これはリポジトリの設定なので、merge した時点で apply された
+- workflow の lint に使っている jactionlint が arbitre という名前に変わったので、配っていた workflow を差し替えた。`moved_from` を書くと、新しいファイルを置くのと同じ PR で古いファイルを消してくれる
+
+同期の PR は、届いた先のリポジトリでも CI が走る。配ったファイルでそのリポジトリの CI が落ちるなら、merge する前に分かる。直すのはテンプレート1つでも、入れるのはリポジトリごとに確かめてから、という形になっている。
+
+ADR の書き方のルールと、それを検査する workflow を配ったときは、こんなふうに PR が並んだ。どれも同じタイトルで、それぞれのリポジトリの CI が通ったうえで merge を待っている。
+
+:::img{scheme=light frame}
+![github-config の PR を merge したあと、各リポジトリに届いた同期の PR](sync-prs-light.png)
+:::
+
+:::img{scheme=dark}
+![github-config の PR を merge したあと、各リポジトリに届いた同期の PR](sync-prs-dark.png)
+:::
+
+届いた PR は、半年後の自分が読んでも分かるようにしておきたい。なので配るファイルにはすべて `description` を付けて、PR の本文に並べている。
+
+```yaml
+  files:
+    - path: .tagpr
+      description: "Configures tagpr, which keeps a release pull request open that bumps the version and updates CHANGELOG.md, and tags the release when it is merged."
+      ...
+  pr_body: |
+    The files that set up releases and pull requests in this repository:
+
+    <% range .Files -%>
+    - <% .Action %> `<% .Path %>`: <% .Description %>
+    <% end -%>
+```
+
+## 課題
+
+もちろん課題もある。
+
+1つは、同じ設定のコピー。76個のマニフェストのうち、`security` と `actions` のブロックは75個に、`merge_strategy` と `features` は48個に、ほぼ同じものがコピーされている。全部のリポジトリに新しいラベルを足したくなったら、今は数十ファイルを編集することになる。plan で漏れは分かるし一括置換もできるので画面よりはずっと楽だが、[以前の記事](https://zenn.dev/babarot/articles/github-as-code-with-gh-infra)の冒頭で書いた「1つずつ開いて回る」が YAML に移っただけとも言える。共通の断片ファイルを重ねるか、YAML のアンカーをファイルをまたいで使うか、を考えている途中。
+
+もう1つは、drift に気づくのが遅いこと。PR が変えたものしか plan しないので、誰かが画面で設定を変えても、そのリポジトリのマニフェストを次に触るまで分からない。定期的に全部を plan すれば気づけるが、そのたびに枠の4割を使う。今のところ、全部を plan するのは手で走らせたときだけになっている。
+
+このあたりはしばらく使いながら決めていくと思う。
+
+コード: https://github.com/babarot/gh-infra

@@ -126,6 +126,20 @@
       "height": 504
     }
   },
+  "https://babarot.me/gh-infra": {
+    "url": "https://babarot.me/gh-infra",
+    "title": "gh-infra",
+    "description": "Declarative GitHub infrastructure management via YAML",
+    "image": "https://babarot.me/gh-infra/ogimage/plan.png",
+    "icon": "https://babarot.me/gh-infra/favicon.svg",
+    "siteName": "gh-infra",
+    "fetchedAt": "2026-12-20T05:21:39.709Z",
+    "localImage": {
+      "file": "536c590bad82cca8b7059e0e8441217707c6b56b00f5fa8578b8d0a4b94b39ef.webp",
+      "width": 960,
+      "height": 504
+    }
+  },
   "https://babarot.me/gh-infra/": {
     "url": "https://babarot.me/gh-infra/",
     "title": "gh-infra",
