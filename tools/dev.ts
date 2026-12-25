@@ -20,7 +20,10 @@ for (const arg of process.argv.slice(2)) {
   else args.push(arg);
 }
 
-const env = { ...process.env };
+// The update check writes .astro/settings.json while the server starts, and
+// astro can take that for a config change and restart halfway, with errors.
+// It happens on the first start in a new worktree, which has no .astro yet.
+const env: NodeJS.ProcessEnv = { ASTRO_DISABLE_UPDATE_CHECK: 'true', ...process.env };
 if (states.size) env.POST_STATES = STATES.filter((s) => states.has(s)).join(',');
 
 // mise runs this outside pnpm, so node_modules/.bin is not on PATH
