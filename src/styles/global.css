@@ -18,6 +18,7 @@
 @import '../plugins/xpost/style.css';
 @import '../plugins/mermaid/style.css';
 @import '../plugins/img/style.css';
+@import '../plugins/kv/style.css';
 @import '../plugins/revision/style.css';
 
 /* Dark mode follows the .dark class set by the inline script in Base.astro */
@@ -145,6 +146,7 @@ html.dark {
   --carousel-placeholder: var(--c-surface);
   --carousel-caption: var(--c-muted);
   --img-line: var(--c-line);
+  --kv-key: var(--c-muted);
   --revision-line: var(--c-line-strong);
   --revision-label: var(--c-muted);
   --revision-active: var(--c-heading);

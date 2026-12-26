@@ -7,6 +7,7 @@ import remarkDirective from 'remark-directive';
 import remarkGallery from '../plugins/gallery/remark';
 import remarkCarousel from '../plugins/carousel/remark';
 import remarkImg from '../plugins/img/remark';
+import remarkKv from '../plugins/kv/remark';
 import remarkEmbed from '../plugins/embed/remark';
 import remarkGitHubCode, { type GitHubCodeOptions } from '../plugins/github-code/remark';
 import remarkRevision from '../plugins/revision/remark';
@@ -53,6 +54,7 @@ export function markdownOptions(io: MarkdownIO = {}) {
         en: { ...carousel, labels: labels.en.carousel },
       }),
       remarkImg,
+      remarkKv,
       remarkEmbed,
       [
         remarkXpost,

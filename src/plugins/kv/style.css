@@ -1,0 +1,13 @@
+/* :::kv. The page's own table styles apply; this adds what they leave out for
+   a table whose headers are at the start of the rows. */
+table.kv th {
+  padding: 0.5em 1.5em 0.5em 0;
+  color: var(--kv-key, inherit);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+table.kv td {
+  font-variant-numeric: tabular-nums;
+}
