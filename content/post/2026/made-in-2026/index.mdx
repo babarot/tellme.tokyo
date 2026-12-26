@@ -99,11 +99,11 @@ DNS レコードやゾーンの設定、Access、Tunnel、それに Workers や 
 
 Coding agent に任せる作業が増えると、過去のセッションを読み返したい場面がしょっちゅう出てくる。
 
-- 相談受けて agent に聞いたことを、数か月後に引っ張り出したい
+- 相談受けてエージェントに聞いたことを、数か月後に引っ張り出したい
 - 別のセッションが何をしたかを、今のセッションの Claude に見せたい
 - とかとか
 
-Claude Code はセッションの JSONL を一定期間で消してしまう。それなら SQLite に入れて残しておき、MCP と skill を足せば agent も検索しやすくなるのではないか、という発想で作った。
+Claude Code はセッションの JSONL を一定期間で消してしまう。それなら SQLite に入れて残しておき、MCP と skill を足せばエージェントも検索しやすくなるのではないか、という発想で作った。
 
 :::img{scheme=light}
 ![recall の TUI でセッションを探して読む](https://gazo.dev/assets/1bbf1e32-41cb-44ef-be86-e0630633452e.gif)
@@ -192,7 +192,7 @@ https://zenn.dev/babarot/articles/synology-nas-cli-syno
 :::
 
 昔から作っているものだが、今年は見た目を刷新して、パフォーマンスも向上させた。数万ファイルあるようなゴミ箱でも高速にザッピングできる。
-春はテストとリファクタで足場を固めて、10月に TUI を刷新して見た目を作り直した。期間やサイズでの絞り込み、`--dry-run`、テーマや高さの設定も足している。
+春はテストとリファクタで足場を固めて、10月に TUI を刷新して見た目を作り直した。
 
 :::img{scheme=light}
 ![gomi のデモ](https://gazo.dev/assets/b5b3ecd6-424e-49c7-9a55-e98816bd26b2.gif)
@@ -236,7 +236,7 @@ https://gomi.dev
 
 Coding agent に何かアウトプットしてもらうときは HTML にすることが大半である。それを置いておく場所がなかったので作った。MCP サーバーも付けていて、エージェントが作ったページを、Claude Code のセッションの中からそのまま置ける。ページの検索や読み取り、新しいバージョンの保存、フォルダの整理、公開や共有まで、管理画面でできることはエージェントからも全部できる。MCP クライアントから connect してブラウザでサインインすれば使える。
 
-ツールだけでなく、使い方の手順も [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) という MCP の拡張で、同じサーバーから skill として配っている。ページを書く、探す、直す、共有するといった作業ごとに分けてあって、Claude Code なら `/drop:write-page` のように呼べる。skill を別にインストールしなくていいし、サーバーをデプロイすれば skill も一緒に新しくなる。
+ツールだけでなく、使い方の手順も [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) という MCP の拡張で、同じサーバーから skill として配っている。skill を別にインストールしなくていいし、サーバーをデプロイすれば skill も一緒に新しくなる。
 
 :::img{scheme=light}
 ![drop の管理画面](https://gazo.dev/assets/6a5a63c4-a65a-4be9-8b9a-eb197821ade0.png)
@@ -258,7 +258,7 @@ Coding agent に何かアウトプットしてもらうときは HTML にする�
 
 画像は R2 のカスタムドメインから直接配信するので、管理画面の Worker や D1 が止まっても画像は表示される。2月に[自宅 NAS で画像ホスティングをした話](/post/2026/02/08/obsidian-images-nas/)を書いたが、自前のサーバーを持たない形に寄せたのがこれ。
 
-リモートの MCP サーバーも付けていて、Claude Code や Codex、claude.ai のセッションの中から、エージェントがそのまま画像を上げられる。「この画像を上げて」と頼むと、エージェントが `create_upload` で1回だけ使えるアップロード用の URL を受け取り、そこにファイルを送って、公開 URL と Markdown を返してくる。この記事の GIF も、各リポジトリの README から拾ってこの流れで上げた。認証は、MCP クライアントから connect してブラウザでサインインすれば済むようにしている。
+リモートの MCP サーバーも付けていて、Claude Code や Codex、claude.ai のセッションの中から、エージェントがそのまま画像を上げられる。「この画像を上げて」と頼むと、エージェントが `create_upload` で1回だけ使えるアップロード用の URL を受け取り、そこにファイルを送って、公開 URL と Markdown を返してくる。この記事の GIF も、各リポジトリの README から拾ってこの流れで上げた。認証は、MCP クライアントから connect してブラウザでサインインできる。
 
 :::img{scheme=light}
 ![gazo-placing の管理画面](https://gazo.dev/assets/d9a33f18-bb27-4b57-b9e5-d33578a00187.webp)
@@ -328,15 +328,13 @@ https://zenn.dev/babarot/articles/gist-tui-bubbletea-v2
 
 ## xxsv
 
-[xxsv](https://github.com/babarot/xxsv) は、CSV、TSV などをブラウザで見るツール。
+[xxsv](https://github.com/babarot/xxsv) は、CSV、TSV などをブラウザで見るツール。大量の表データを扱う必要があり作った。
 
 :::kv
 行数 | 12,425
 テスト比率 | 0.60
 どれくらい使っているか | たまに使う
 :::
-
-大量の表データを扱う必要があり作った。
 
 ファイルを保存するたびに、ソートやフィルタ、スクロール位置を保ったまま表を読み直して、変わったセルを光らせる。表はサーバー側が持っていて、ブラウザは見えている行だけを取りに行くので、100万行でも重くならない。
 
@@ -368,7 +366,7 @@ Windows の[あふｗ](https://afxw.sakura.ne.jp/)にならっていて、名前
 どれくらい使っているか | たまに使う
 :::
 
-[Rex](https://www.superlogical.com/rex/docs/) では、リモートのマシンの localhost で開いたページも、`rex open` で手元に転送して開ける。Markdown なら、リモートで [gh markdown-preview](https://github.com/yusukebe/gh-markdown-preview) を動かして、そのページを手元のブラウザで見ることもできる。claude-markdown-preview は、こうした転送の仕組みに頼らずに Markdown を読めるように作った mod。Claude Code の中に表示するので、ブラウザもポートも使わない。
+[Rex](https://www.superlogical.com/rex/docs/) では、リモートのマシンの localhost で開いたページも、`rex open` で手元に転送して開ける。Markdown なら、リモートで [gh markdown-preview](https://github.com/yusukebe/gh-markdown-preview) を動かして、そのページを手元のブラウザで見ることもできる。claude-markdown-preview は、こうした転送の仕組みに頼らずに Markdown を読めるように作った mod。Claude Code の中に表示するので、ブラウザもポートも使わないので便利。
 
 :::img{scheme=light}
 ![Claude Code のチャットの横に、Markdown のプレビューを並べる](https://gazo.dev/assets/a0a1b324-b59a-413f-8750-11dd18827023.png)
@@ -406,7 +404,7 @@ Windows の[あふｗ](https://afxw.sakura.ne.jp/)にならっていて、名前
 どれくらい使っているか | 毎日使う
 :::
 
-エージェントに作業を頼むときは、作業ごとに worktree を切っている。⌃⌘N で worktree を作ると、Claude Code とシェルが並んだタブが開く。タブを閉じれば worktree も消えるが、消すのは作業がすべて Git のどこかに残っているときだけ。コミットしていない変更や、ほかのブランチに載っていないコミット、中で動いているプロセスがあれば、worktree を残して理由を通知する。
+エージェントに作業を頼むときは、作業ごとに worktree を切っている。⌃⌘N で worktree を作ると、Claude Code とシェルが並んだタブが開く。タブを閉じれば worktree も消す。ただし消すのは worktree が clean なときのみ（dirty 検知）。
 
 :::img{scheme=light}
 ![⌘N でリポジトリをセッションとして開き、⌃⌘N で worktree をタブに開く](https://gazo.dev/assets/083c42d2-265c-4a06-974f-2c494122d129.gif)
@@ -430,7 +428,7 @@ Rex を使うようになって、Mac を家に置いたままモバイル端末
 
 ## rexiew
 
-[rexiew](https://github.com/babarot/rexiew) は、エージェントが書き換えた差分を Rex のペインで読んで、コメントをまとめてエージェントに返すツール。名前は Rex と review をくっつけた。
+[rexiew](https://github.com/babarot/rexiew) は、エージェントが書き換えた差分を Rex のペインで読んで、コメントをまとめてエージェントに返すツール。
 
 :::kv
 行数 | 91,099
@@ -446,7 +444,7 @@ Herdr から Rex に移ったので、これも Rex で動くものに入れ替�
 
 rexiew も、ふだんは git status の代わりに開いておいて、エージェントが何を変えたかを眺めている。
 
-もちろん、レビューもできる。気になった行にコメントを書いて `s` を押すと、全部のコメントが場所とコード付きでエージェントの入力欄に入る。エージェントが最後のターンで変えたところだけに絞れるので、指摘がどう直ったかもすぐ確かめられる。エージェントからの返事は、コメントの下に出る。
+もちろんレビューもできる。気になった行にコメントを書いて `s` を押すと、全部のコメントが場所とコード付きでエージェントの入力欄に入る。エージェントが最後のターンで変えたところだけに絞れるので、指摘がどう直ったかもすぐ確かめられる。エージェントからの返事は、コメントの下に出る。
 
 PR に付いたレビューのコメントを読んで、引用してエージェントに渡すこともできる。幅の狭い画面では1つずつ表示してボタンをタップで押せるので、iPhone の Rex からでもレビューできる。
 
@@ -501,7 +499,7 @@ Rex 自体にはプラグインの仕組みがないので、サイトからイ�
 - シェルを使うのが人間よりも AI になったので、素の zshrc を空にしてエイリアスなどの人間向けの設定を opt-in にした
 - パッケージマネージャーを Nix（nix-darwin と home-manager）に移行した
 
-Coding agent 向けに dotfiles を作り直したことで快適になった。Nix にしたことで依存を完全にコントロールできるようになった。
+エージェント向けに dotfiles を作り直したことで快適になった。Nix にしたことで依存を完全にコントロールできるようになった。
 
 どちらも記事に書いたので、詳しくはそっちで。
 
