@@ -281,13 +281,15 @@ Coding agent に何かアウトプットしてもらうときは HTML にする�
 
 ## regomark
 
-[regomark](https://github.com/babarot/regomark) は、Markdown の文書を rego のポリシーで検査する CLI。Markdown は、形さえ違反していなければ No look でマージしたい。そこで、レビューの負荷を下げるために、構造の違反がないかをチェックするツールとして作った。もともとは conftest で validation できないかなという発想で、remark で Markdown を JSON にして conftest に渡していた。それを1つの CLI にしたもの。
+[regomark](https://github.com/babarot/regomark) は、Markdown の文書を rego のポリシーで検査する CLI。
 
 :::kv
 行数 | 5,565
 テスト比率 | 0.75
 どれくらい使っているか | （主に CI）
 :::
+
+Markdown は、形さえ違反していなければ No look でマージしたい。そこで、レビューの負荷を下げるために、構造の違反がないかをチェックするツールとして作った。もともとは conftest で validation できないかなという発想で、remark で Markdown を JSON にして conftest に渡していた。それを1つの CLI にしたもの。
 
 Claudish な AI 語なども登録しておけば、使ってほしくない表現が出てきたときに落とせて便利。
 
@@ -337,13 +339,15 @@ https://zenn.dev/babarot/articles/gist-tui-bubbletea-v2
 
 ## xxsv
 
-[xxsv](https://github.com/babarot/xxsv) は、CSV、TSV、LTSV、JSONL のファイルをブラウザで表として見るツール。
+[xxsv](https://github.com/babarot/xxsv) は、CSV、TSV などをブラウザで見るツール。
 
 :::kv
 行数 | 12,425
 テスト比率 | 0.60
 どれくらい使っているか | たまに使う
 :::
+
+大量の表データを扱う必要があり作った。
 
 ファイルを保存するたびに、ソートやフィルタ、スクロール位置を保ったまま表を読み直して、変わったセルを光らせる。表はサーバー側が持っていて、ブラウザは見えている行だけを取りに行くので、100万行でも重くならない。
 
@@ -443,7 +447,7 @@ Herdr を使っていた頃は、[herdr-reviewr](https://github.com/persiyanov/h
 
 ::xpost{id=2105225009363128796 user=b4b4r07}
 
-Herdr から Rex に移ったので、これも Rex で動くものに入れ替えたかった。最初は [rexdiff](https://github.com/rednafi/rexdiff) を使っていたが、モバイルの画面に対応しておらず、マウス対応も一部だけで使い勝手が微妙だったので、自分で作り直した。かなり作り込んだので、これ系のツールの中ではいちばん使いやすいと思う。
+Herdr から Rex に移ったので、これも Rex で動くものに入れ替えたかった。最初は [rexdiff](https://github.com/rednafi/rexdiff) を使っていたが、モバイルの画面に対応しておらず、すべてをマウスで操作できるわけでもなかった（書きかけのコメントをマウスでキャンセルできないなど）ので、自分で作り直した。rexiew では、キーボードでできることはマウスでも同じようにできる。かなり作り込んだので、これ系のツールの中ではいちばん使いやすいと思う。
 
 rexiew も、ふだんは git status の代わりに開いておいて、エージェントが何を変えたかを眺めている。
 
@@ -521,4 +525,4 @@ private | 41万行+α
 合計 | 103万行+α
 :::
 
-振り返ると、自分の生活や開発に根ざした困りごとを、解決するために作ったものが多かった。自分で作ったものを使いながら、気になったところを自分で直していくのは、やっぱりいちばん楽しい。
+振り返ると、自分の生活や開発に根ざした困りごとを、解決するために作ったものが多かった。自分で作ったものを使いながら、気になったところを自分で直していくのはやっぱり楽しい。
