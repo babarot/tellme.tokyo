@@ -878,6 +878,20 @@
     "siteName": "news.ycombinator.com",
     "fetchedAt": "2026-12-05T09:29:37.087Z"
   },
+  "https://oksskolten.com": {
+    "url": "https://oksskolten.com",
+    "title": "Oksskolten — The AI-native RSS reader",
+    "description": "Summarize. Translate. Chat. Turn any page into a feed. Self-hosted, one container, zero subscription.",
+    "image": "https://oksskolten.com/og-image-light.png",
+    "icon": "https://oksskolten.com/favicon-light.png",
+    "siteName": "oksskolten.com",
+    "fetchedAt": "2026-12-25T10:02:05.403Z",
+    "localImage": {
+      "file": "ee93e00f66ccd41082a71c125472607bd8d883089ed1c3ef34696a137b04d6e8.webp",
+      "width": 960,
+      "height": 480
+    }
+  },
   "https://ponkotuy.hatenadiary.org/entry/20140827/1409127514": {
     "url": "https://ponkotuy.hatenadiary.org/entry/20140827/1409127514",
     "title": "JSONログのUNIX Timeを読みやすくする - ponkotuyの日記",
