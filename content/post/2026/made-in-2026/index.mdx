@@ -115,29 +115,6 @@ Claude Code はセッションの JSONL を一定期間で消してしまう。�
 
 https://zenn.dev/babarot/articles/claude-code-session-recall
 
-## dotfiles
-
-今年は [dotfiles](https://github.com/babarot/dotfiles) を大きく作り直した。
-
-{/*
-:::kv
-行数 | 4,537
-テスト比率 | 0
-どれくらい使っているか | 毎日使う
-:::
-*/}
-
-- シェルを使うのが人間よりも AI になったので、素の zshrc を空にしてエイリアスなどの人間向けの設定を opt-in にした
-- パッケージマネージャーを Nix（nix-darwin と home-manager）に移行した
-
-Coding agent 向けに dotfiles を作り直したことで快適になった。Nix にしたことで依存を完全にコントロールできるようになった。
-
-どちらも記事に書いたので、詳しくはそっちで。
-
-https://tellme.tokyo/post/2026/10/01/ai-agent-first-dotfiles/
-
-https://tellme.tokyo/post/2026/10/17/nix-dotfiles-dependencies/
-
 ## gh-desk
 
 [gh-desk](https://github.com/babarot/gh-desk) は、TUI から操作できる PR のトリアージ・レビューツール。レビューする機会がとても増えた（Renovate などの PR を含む）ので、バルク操作できるように作った。
@@ -185,7 +162,7 @@ https://babarot.me/gh-desk/
 :::kv
 行数 | 18,330
 テスト比率 | 0.61
-どれくらい使っているか | たまに使う
+どれくらい使っているか | まだ開発中
 :::
 
 ![gh-tidy でクローンを更新し、終わった worktree を片付ける](https://gazo.dev/assets/e1ca33dc-9ba5-4a8d-94b2-2c4e935ef8db.gif)
@@ -509,6 +486,29 @@ Rex 自体にはプラグインの仕組みがないので、サイトからイ�
 ![rexplugins.dev のプラグインの一覧](https://gazo.dev/assets/82ac6468-a422-466f-a008-d3456a08d920.png)
 :::
 
+## dotfiles
+
+今年は [dotfiles](https://github.com/babarot/dotfiles) を大きく作り直した。
+
+{/*
+:::kv
+行数 | 4,537
+テスト比率 | 0
+どれくらい使っているか | 毎日使う
+:::
+*/}
+
+- シェルを使うのが人間よりも AI になったので、素の zshrc を空にしてエイリアスなどの人間向けの設定を opt-in にした
+- パッケージマネージャーを Nix（nix-darwin と home-manager）に移行した
+
+Coding agent 向けに dotfiles を作り直したことで快適になった。Nix にしたことで依存を完全にコントロールできるようになった。
+
+どちらも記事に書いたので、詳しくはそっちで。
+
+https://tellme.tokyo/post/2026/10/01/ai-agent-first-dotfiles/
+
+https://tellme.tokyo/post/2026/10/17/nix-dotfiles-dependencies/
+
 ## tellme.tokyo
 
 最後に、このブログ。10月に Hugo から Astro に作り直して、Cloudflare Workers から配信するようにした。
@@ -533,9 +533,9 @@ Rex 自体にはプラグインの仕組みがないので、サイトからイ�
 
 たくさん作った一方で archive したり消したりしてリポジトリの整理もした。最近は物騒だし、特に Web サービスのリポジトリは public にする価値があまりないとも思っていたりする。とはいえ、private だと CI の料金がかさむし、ローカルで e2e を回しまくると CPU が busy になりすぎてそれも困るので、しょうがなく public にしているものもある。
 
-private でいちばん大きいのは、2023年から作っているセルフホストの動画配信サービス。ほかにも、毎日の作業を集めてトピックごとにつなげる claude-recap や、資産記録アプリ、画像のギャラリーなどを作った。
+private でいちばん大きいのは、2023年から作っている動画配信サービス。ほかにも、毎日の作業を集めてトピックごとにつなげる claude-recap や、資産記録アプリ、画像のギャラリーなど。
 
-今年書いたコードを、ここに載せていないものも含めて全部足すと、103万行くらいになった。仕事で書いたコードは含んでいない。途中で書いて消したコードも入っていないので、実際に書いた量はもっと多いかも。
+今年書いたコードを、ここに載せていないものも含めて全部足すと、103万行くらいになった。仕事で書いたコードは含んでいない。途中で開発をやめたものも多いし Contributions なども含めると、実際に書いた量はもっと多いかも。
 
 :::kv
 public | 61万行
@@ -543,4 +543,4 @@ private | 41万行+α
 合計 | 103万行+α
 :::
 
-振り返ると、自分の生活や開発に根ざした困りごとを、解決するために作ったものが多かった。自分で作ったものを使いながら、気になったところを自分で直していくのはやっぱり楽しい。
+振り返ると、自分の生活や開発に根ざした困りごとを解決するために作ったものが多かった。自分で作ったものを使いながら、気になったところを自分で直していくのはやっぱり楽しい。
