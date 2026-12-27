@@ -1,8 +1,6 @@
 // How posts are rendered: the remark/rehype plugins in their order with their
-// options, and Shiki's themes. astro.config.ts uses it with the Node pieces a
-// build passes in (images read with sharp, caches in committed files); the post
-// editor's preview (admin/) uses it with ones that work in a browser, so both
-// render a post the same way.
+// options, and Shiki's themes. astro.config.ts passes in the pieces that need
+// Node (images read with sharp, caches in committed files).
 import remarkDirective from 'remark-directive';
 import remarkGallery from '../plugins/gallery/remark';
 import remarkCarousel from '../plugins/carousel/remark';
@@ -23,7 +21,7 @@ import type { EdgeColor, ImageSize } from '../plugins/shared/directive';
 import { langOfFile, markdown as labels } from './i18n';
 import { perLang } from './per-lang';
 
-// What reads images and keeps the caches, by where the posts are rendered
+// What reads images and keeps the caches
 export type MarkdownIO = {
   imageSize?: ImageSize;
   edgeColor?: EdgeColor;

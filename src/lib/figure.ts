@@ -1,6 +1,5 @@
 // One HTML figure (figures/<name>.part.html next to a post) and how it is
-// rendered. No Vite or Astro here, so the post editor's preview (admin/)
-// renders figures with the same code; figures.ts finds them for the site.
+// rendered. No Vite or Astro here; figures.ts finds them for the site.
 
 export type Figure = {
   // "content/post/2026/foo/figures/zsh-startup": unique across the blog, used
