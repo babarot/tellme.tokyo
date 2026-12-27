@@ -4,18 +4,15 @@
 import { swipeDirection } from '../shared/swipe';
 import { createCarousel } from './state';
 
-// Returns a function that stops their autoplay, for a page that replaces its
-// content (the post editor's preview renders the post again on every edit).
-export function initCarousels(root: ParentNode = document): () => void {
-  const stops = [...root.querySelectorAll<HTMLElement>('.carousel')].map(initCarousel);
-  return () => stops.forEach((stop) => stop?.());
+export function initCarousels(root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>('.carousel').forEach(initCarousel);
 }
 
-function initCarousel(el: HTMLElement): (() => void) | undefined {
+function initCarousel(el: HTMLElement) {
   const slides = [...el.querySelectorAll<HTMLElement>('.carousel-slide')];
   const indicators = [...el.querySelectorAll<HTMLElement>('.carousel-indicator')];
   const captions = [...(el.closest('.carousel-figure')?.querySelectorAll<HTMLElement>('.carousel-caption') ?? [])];
-  if (slides.length < 2) return undefined;
+  if (slides.length < 2) return;
 
   const carousel = createCarousel({
     count: slides.length,
@@ -47,5 +44,4 @@ function initCarousel(el: HTMLElement): (() => void) | undefined {
   }, { passive: true });
 
   carousel.start();
-  return carousel.pause;
 }
