@@ -42,7 +42,7 @@ export function isFresh(entry: Entry | undefined, now: Date, retryAfterDays: num
 // last failure is older than the retry period.
 export function needsImages(entry: TweetEntry, has: (file: string) => boolean, now: Date, retryAfterDays: number): boolean {
   const ok = (image: SavedImage | null | undefined) => !!image && has(image.file);
-  const complete = !!entry.saved && ok(entry.saved.avatar) && entry.media.every((_, i) => ok(entry.saved!.media[i]));
+  const complete = !!entry.saved && (!entry.avatar || ok(entry.saved.avatar)) && entry.media.every((_, i) => ok(entry.saved!.media[i]));
   if (complete) return false;
   return !entry.imageFailedAt || olderThan(entry.imageFailedAt, now, retryAfterDays);
 }
@@ -73,11 +73,11 @@ export function createCache({ store, images, retryAfterDays = 30, now = () => ne
     if (needsImages(entry, images.has, now(), retryAfterDays)) {
       const keep = (image: SavedImage | null | undefined, url: string) => usable(image) ?? saveImage(url);
       const [avatar, ...media] = await Promise.all([
-        keep(entry.saved?.avatar, entry.avatar),
+        entry.avatar ? keep(entry.saved?.avatar, entry.avatar) : null,
         ...entry.media.map((m, i) => keep(entry.saved?.media[i], m.url)),
       ]);
       entry.saved = { avatar, media };
-      if (avatar && media.every(Boolean)) delete entry.imageFailedAt;
+      if ((avatar || !entry.avatar) && media.every(Boolean)) delete entry.imageFailedAt;
       else entry.imageFailedAt = now().toISOString();
       save();
     }

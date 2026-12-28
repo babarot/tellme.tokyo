@@ -92,6 +92,17 @@ describe('remarkXpost', () => {
     expect(html).not.toContain('<img');
   });
 
+  it('draws a post read without an avatar or counts, and does not try to save the missing picture', async () => {
+    const { likes, replies, ...rest } = tweet;
+    const store = memoryStore<Entries>({});
+    const saver = images();
+    const html = await card('::xpost{id=42 user=b4b4r07 stats=true}', { cache: store, images: saver, fetchTweet: async () => ({ ...rest, avatar: '', media: [] }) });
+    expect(html).toContain('Babarot');
+    expect(html).not.toMatch(/<img|likes|replies/);
+    expect(saver.saved).toEqual([]);
+    expect(store.read()['42']).not.toHaveProperty('imageFailedAt');
+  });
+
   const reply: Tweet = { ...tweet, id: '43', user: 'someone', name: 'Someone', text: [{ text: 'Reply' }], media: [], replyTo: { id: '42', user: 'b4b4r07' } };
   const thread = async (id: string) => (id === '43' ? reply : tweet);
 

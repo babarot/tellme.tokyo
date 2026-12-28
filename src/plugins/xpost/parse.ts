@@ -12,15 +12,17 @@ export type Tweet = {
   user: string;
   /** the account's display name */
   name: string;
-  /** the account's picture, as large as X serves it for a card */
+  /** the account's picture, as large as X serves it for a card; empty when
+   *  the post was read without one (oembed.ts) */
   avatar: string;
   /** when it was posted, ISO 8601 */
   date: string;
   text: Segment[];
   /** photos, or the still of a video */
   media: Media[];
-  likes: number;
-  replies: number;
+  /** the counts; none when the post was read without them */
+  likes?: number;
+  replies?: number;
   /** the post this one replies to */
   replyTo?: { id: string; user: string };
 };
