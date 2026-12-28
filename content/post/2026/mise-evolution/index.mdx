@@ -1,0 +1,163 @@
+---
+title: mise がすごい進化していた
+date: 2026-12-28
+slug: mise-evolution
+description: "ツールのバージョン管理とタスクランナーとして使っていた mise が、マシンのセットアップ、dotfiles、Nix の flake、依存の更新まで扱うようになっていた。ひととおり試して、Nix から乗り換えるかを考えた。"
+draft: false
+hidden: false
+toc: false
+tags:
+  - mise
+  - nix
+  - dotfiles
+---
+
+[mise](https://mise.jdx.dev/) の作者が、今年のリリースのトップ5を X に投稿していた。
+
+::xpost{id=2137272045087891853 user=jdxcode}
+
+5つ目の [arbitre](https://github.com/jdx/arbitre) は別のツールで、残りの4つは全部 mise の機能。それぞれに何を置き換えるものかが書いてあって、mise だけでも Ansible、Homebrew、chezmoi、stow、Nix、Renovate、Dependabot と続く。
+
+mise は自分もいろいろなリポジトリでよく使っている。ただ、使い方はずっと、プロジェクトごとに Node.js や Go のバージョンを揃えるのと、タスクランナーとしてだった。このブログも `mise run dev` で開発サーバーを立ち上げている。その mise が、知らないうちにマシンのセットアップから dotfiles、Nix、依存の更新まで扱うようになっていた。
+
+## もともとは速い asdf だった
+
+mise は、2023年1月に rtx という名前で公開された。[最初の投稿](https://news.ycombinator.com/item?id=34583080)のタイトルは「Asdf Clone Written in Rust」で、asdf が遅いので Rust で作り直した、というもの。そこに direnv のような環境変数の管理が入り、その年の12月にタスクランナーが入った。NVIDIA の RTX と紛らわしいという理由で mise に改名したのが、2024年1月。
+
+自分の中の mise の認識は、だいたいここで止まっていた。
+
+おもしろいのが、去年まで公式ドキュメントにあった[ロードマップ](https://github.com/jdx/mise/blob/3d0e211fca0a604b98acccb4c5d6cff1cff4c46c/docs/roadmap.md)。Anti-goals という節があって、やらないことが3つ挙がっている。
+
+- Nix のように、システムの依存まで管理すること
+- より良い Ansible や Terraform を作ること
+- タスクのリモートキャッシュ
+
+このページは今年の1月に「古くなった」という理由で消えていて、そのあと1年のうちに、3つとも何らかの形で入った。これはいろいろな意味ですごい。
+
+本当にそこまでできるのか気になったので、ひととおり試してみた。普段の環境を壊したくないので、使い捨ての Debian のコンテナと、`HOME` を分けた Mac で動かして検証した。バージョンは v2026.12.20。
+
+## `mise bootstrap`: マシンをセットアップする
+
+`mise bootstrap` は、新しいマシンのセットアップを `mise.toml` に書いておくもの。パッケージ、システムのファイル、シェルの設定、dotfiles、開発ツールを、1つのコマンドで順番に入れてくれる。
+
+```toml:mise.toml
+[bootstrap.packages]
+"apt:tree" = "latest"
+
+[bootstrap.files."/etc/motd"]
+content = "managed by mise\n"
+
+[bootstrap.mise_shell_activate]
+bash = true
+
+[dotfiles]
+"~/.gitconfig" = "git/config"
+
+[tools]
+jq = "latest"
+```
+
+`--dry-run` を付けると、何が起きるかを先に見られる。
+
+```console
+$ mise bootstrap --dry-run
+mise bootstrap: system packages
+mise bootstrap: system files
+mise bootstrap: dotfiles
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -- tree
+would write file /etc/motd (with sudo)
+ln -sf ~/dots/git/config ~/.gitconfig
+...
+```
+
+打つコマンドがそのまま出てくるので分かりやすい。適用したあとにもう一度実行しても、合っているものには触らない。`/etc/motd` をわざと書き換えてみたら、`mise bootstrap status --missing` がずれを見つけてくれて、`--only files` でそこだけ直せた。使い心地は Terraform に近い。
+
+Mac なら `apt:` の代わりに `brew:` や `brew-cask:` と書く。`brew` コマンドを呼ぶのではなく、mise が自分で Homebrew のバイナリを取ってきて置くので、Homebrew を入れていなくても動くらしい（ここはドキュメントで読んだだけで、手元の Mac には適用していない）。
+
+気になったのは、消すとき。`mise.toml` から tree と `.gitconfig` の行を消しても、tree もリンクも残ったままだった。消すためのコマンドは別にあるが、行を消せば一緒に消える、とはならない。
+
+## `mise dot`: dotfiles を管理する
+
+`mise dot` は、まずリポジトリに置いたファイルを symlink やコピーで配る、stow や chezmoi のような使い方ができる。
+
+それとは別に、track という使い方がある。ファイルは元の場所に置いたまま、mise がその変更を履歴として残していく。
+
+```console
+$ mise dot track ~/.zshrc
+$ echo "alias ll='ls -lah'" >> ~/.zshrc
+$ mise dot save --description 'add ll'
+mise history: saved checkpoint 2: add ll
+
+$ mise dot rollback ~/.zshrc     # ll が消える
+$ mise dot undo                  # やっぱり戻す
+```
+
+戻す前の状態も残るので、戻しすぎても取り返せる。Git のリポジトリをつないでおけば、もう1台には `mise bootstrap --adopt` で持っていける。`HOME` を2つ作って2台の Mac に見立ててみたら、ちゃんと同じ `.zshrc` ができた。
+
+手で `save` しなくても、常駐させておけば編集するたびに保存して、ほかの Mac にも同期してくれるとのこと。作者はこれを[ゲームのオートセーブ](https://jdx.dev/posts/2026-09-07-dotfiles-that-save-themselves/)にたとえている。リポジトリに置いて、リンクを張って、コミットして、という dotfiles のお作法がまるごといらなくなるので、これから dotfiles を始める人にはかなり良さそう。
+
+ただ、途中の状態が全部残るので、うっかり書いたトークンも履歴に入ってしまう。自動で同期するならリポジトリは非公開で、というのが作者の勧め。自分のように dotfiles を公開している人には、ちょっと使いにくい。
+
+## `mise x --flake`: Nix なしに flake を動かす
+
+いちばん驚いたのがこれ。`mise x --flake` は、Nix を入れていないマシンで `flake.nix` の開発シェルを使えるようにする。
+
+中で動いているのは [jdix](https://github.com/jdx/jdix) という、Nix を Rust で実装し直したもの。Nix 言語の評価からビルドまで自前でやっていて、`/nix` もデーモンもいらない。Nix の入っていない Debian で、hello と jq を入れた flake を試してみた。
+
+```console
+$ export MISE_EXPERIMENTAL=1
+$ mise nix lock
+$ mise x --flake -- hello
+Hello, world!
+$ mise x --flake -- sh -c 'command -v jq'
+/home/me/.mpkg/runtime/l/00/VQTXY3UJYGLBKQB-jq-1.8.2-bin/bin/jq
+```
+
+動いた。初回は10秒、2回目は1秒。jq が `/nix/store` ではなくホームディレクトリの下にいる。
+
+`mise.toml` に `[flake]` を書いておけば、`cd` するだけで開発シェルに入れるし、mise のタスクからも flake のツールが使える。direnv と nix-direnv でやっていたことが、mise だけで済む。flake を書かずに nixpkgs のツールを1つ借りるだけなら、もっと短い。
+
+```console
+$ mise x nix:jq -- jq --version
+jq-1.8.2
+```
+
+入ったのは今月21日で、まだ experimental。自分の Mac では `nix:jq` は動いたが、開発シェルのほうは `cannot authenticate macOS provenance for reuse` というエラーで止まってしまった。
+
+それと、置き換えられるのは `nix develop` や `nix run` のあたりまで。システムの構成を切り替えるのは[スコープ外](https://jdix.jdx.dev/why-jdix)と書いてあるので、自分が dotfiles で使っている nix-darwin や home-manager の代わりにはならない。
+
+## `mise deps upgrade`: 依存を更新する
+
+`mise deps upgrade` は、npm や Cargo、Go、GitHub Actions、Docker などの依存をまとめて上げるコマンド。Renovate や Dependabot のように PR を作りたいときは、`mise upgrade --pr` を使う。このブログのリポジトリを別の場所に clone して、差分だけ出してみた。
+
+```console
+$ mise upgrade --pr --dry-run
+mise/upgrade-tools (group tools, in .)
+  tool node
+mise/upgrade-npm (group npm, in .)
+  npm wrangler ^4.151.0 -> ^4.176.0
+  npm astro ^7.4.14 -> ^7.5.2
+  ...
+mise/upgrade-npm--npm/typescript (group npm, in .)
+  npm typescript ^6.0.3 -> ^7.1.2 (breaking)
+```
+
+何も設定していないのに、破壊的な更新は別の PR に分けてくれる。公開から7日待ってから上げるのも既定の動き。Renovate のようなサービスではなく自分の GitHub Actions で定期的に動かす形で、その workflow も mise が生成してくれる。手元で PR の中身を先に見られるのは便利だと思う。
+
+一方で、sharp だけを上げるつもりで `mise deps upgrade npm --bump --package sharp` を実行したら、`package.json` の変更は1行なのに、`pnpm-lock.yaml` では astro や vite まで新しくなっていた。1つずつ上げたいときは、lockfile の差分まで見たほうがいい。
+
+## Nix から乗り換えるか?
+
+乗り換えない。dotfiles は Nix のままにする。
+
+dotfiles をいじってきて、ずっと悩んできたのがツール同士の依存関係だった。ライブラリの依存ではなく、自分の設定の中で、ツール A を使うにはツール B もいる、という関係のこと。例えば、GitHub の PR を一覧する gh-dash が、差分の表示に delta を、Git の操作に lazygit を呼んでいる。この関係を頭の中だけで覚えていると、gh-dash をやめても delta と lazygit は残るし、先に delta を消せば gh-dash のほうがエラーになる。
+
+Nix にしてからは、この3つを1つのファイルにまとめて書いている。ファイルを置けば全部一緒に入り、消せば全部一緒に消える（[10月の記事](/post/2026/10/17/nix-dotfiles-dependencies/)に詳しく書いた）。消すほうまでうまくいくのは、Nix が今の環境に手を加えていくのではなく、書いてある宣言から環境を組み立て直すから。
+
+mise は逆で、今ある環境に足していく。`mise bootstrap` で試したとおり、`mise.toml` から行を消しても、入れたものは残る。同じ「宣言的」でも、Nix の宣言は環境の全体で、mise の宣言は「これが入っていてほしい」というお願いに近い。そのぶん mise は、TOML を少し書くだけで始められて、一部だけでも使える。環境をまるごと宣言どおりにしておきたいなら Nix、今の環境に足していきたいなら mise、という違いだと思う。
+
+もし今 Nix を使っていなくて、新しい Mac をセットアップするところだったら、`mise bootstrap` を選んでいたかもしれない。
+
+それにしても、バージョン管理のツールだと思っていたものが、1年でここまで広がるとは思わなかった。[リリース](https://github.com/jdx/mise/releases)は今年だけで234回。3日に2回くらいのペースなので、この記事に書いたことも、すぐに古くなりそう。
+
+https://github.com/jdx/mise

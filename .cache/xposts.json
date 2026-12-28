@@ -188,6 +188,28 @@
       "media": []
     }
   },
+  "2137272045087891853": {
+    "id": "2137272045087891853",
+    "user": "jdxcode",
+    "name": "jdx",
+    "avatar": "https://pbs.twimg.com/profile_images/2072020798961823744/_xEHazXG_200x200.jpg",
+    "date": "2026-12-27T19:38:58.800Z",
+    "text": [
+      {
+        "text": "top 5 software releases this year:\n\n1. mise bootstrap (replace ansible, homebrew, setup scripts)\n2. mise dot (replace chezmoi/stow)\n3. mise x --flake (replace nix)\n4. mise deps upgrade (replace renovate/dependabot)\n5. arbitre (replace actionlint/zizmor/act)"
+      }
+    ],
+    "media": [],
+    "fetchedAt": "2026-12-28T04:52:27.702Z",
+    "saved": {
+      "avatar": {
+        "file": "50250d0906269db8659369360d67d5c968b081548196617993b39b89a416bbfa.webp",
+        "width": 200,
+        "height": 200
+      },
+      "media": []
+    }
+  },
   "794732530758918144": {
     "id": "794732530758918144",
     "user": "kubor_",

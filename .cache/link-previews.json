@@ -719,6 +719,20 @@
       "height": 480
     }
   },
+  "https://github.com/jdx/mise": {
+    "url": "https://github.com/jdx/mise",
+    "title": "GitHub - jdx/mise: dev tools, env vars, task runner",
+    "description": "dev tools, env vars, task runner. Contribute to jdx/mise development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/239e32973a8a382aaee7d84717a21db40a192ae5366ba33e232ad92b90c7ca32/jdx/mise",
+    "icon": "https://github.githubassets.com/favicons/favicon.svg",
+    "siteName": "GitHub",
+    "fetchedAt": "2026-12-28T04:32:00.520Z",
+    "localImage": {
+      "file": "b8765e93ecca116985693170cc34ab16eac4985868cc6aa51c9f83f122df5775.webp",
+      "width": 960,
+      "height": 480
+    }
+  },
   "https://github.com/reorx/httpstat": {
     "url": "https://github.com/reorx/httpstat",
     "title": "GitHub - reorx/httpstat: curl statistics made simple",
