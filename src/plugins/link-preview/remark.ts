@@ -10,7 +10,7 @@ import type { Preview } from './parse';
 import { bareUrl } from './urls';
 
 export type LinkPreviewOptions = {
-  /** where previews are cached: jsonFile(".cache/link-previews.json")
+  /** where previews are cached: jsonFile(".embeds/link-previews.json")
    *  (shared/json-file.ts) in a build. Default: in memory only */
   cache?: JsonStore<Entries>;
   /** where the pages' images are saved: imageFiles("public/link-previews")

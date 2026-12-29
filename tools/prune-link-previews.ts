@@ -1,4 +1,4 @@
-// Removes the link preview cache entries (.cache/link-previews.json) that no
+// Removes the link preview cache entries (.embeds/link-previews.json) that no
 // post uses any more, and the saved images no entry names: after a post is
 // deleted or its links change. Reads every post, drafts too, and finds its
 // cards the way the plugin does.
@@ -13,7 +13,7 @@ import { previewUrls } from '../src/plugins/link-preview/urls.ts';
 import { prune, unusedImages, type Entries } from '../src/plugins/link-preview/cache.ts';
 import { jsonFile } from '../src/plugins/shared/json-file.ts';
 
-const CACHE = '.cache/link-previews.json'; // as in astro.config.ts
+const CACHE = '.embeds/link-previews.json'; // as in astro.config.ts
 const IMAGES = 'public/link-previews'; // as in astro.config.ts
 const POSTS = 'content/post';
 const dryRun = process.argv.includes('--dry-run');

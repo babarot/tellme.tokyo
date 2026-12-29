@@ -22,7 +22,7 @@ import { fetchText } from './fetch';
 import { languageOf, parseSource, selectLines, type Source } from './source';
 
 export type GitHubCodeOptions = {
-  /** where the lines are cached: jsonFile(".cache/github-code.json")
+  /** where the lines are cached: jsonFile(".embeds/github-code.json")
    *  (shared/json-file.ts) in a build. Default: in memory only */
   cache?: JsonStore<Entries>;
   /** how to read a file's text. Default: fetch from raw.githubusercontent.com */

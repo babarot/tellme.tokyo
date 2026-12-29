@@ -21,7 +21,7 @@ import { LAYOUTS, PARENTS, missingHast, pairHast, snippetHast, threadHast, xpost
 import type { Tweet } from './parse';
 
 export type XpostOptions = {
-  /** where posts are cached: jsonFile(".cache/xposts.json") (shared/json-file.ts)
+  /** where posts are cached: jsonFile(".embeds/xposts.json") (shared/json-file.ts)
    *  in a build. Default: in memory only */
   cache?: JsonStore<Entries>;
   /** where the pictures are saved: link-preview's imageFiles("public/xposts")

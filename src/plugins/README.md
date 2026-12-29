@@ -73,9 +73,9 @@ after `github-code`, whose code blocks get its copy button too.
 [remarkCarousel, { interval: 7000, autoplay: true, ratio: '16/9', indicator: 'dot', labels: { prev: 'Previous photo', next: 'Next photo', slide: 'Photo {n}' } }]
 [rehypeFootnoteLabels, { label: 'Footnotes', backLabel: 'Back to content' }]
 initLightbox(document, { prev: 'Previous photo', next: 'Next photo', close: 'Close' })
-[remarkGitHubCode, { cacheFile: '.cache/github-code.json' }]
-[remarkLinkPreview, { cacheFile: '.cache/link-previews.json', imageDir: 'public/link-previews', imageBase: '/link-previews/', retryAfterDays: 30 }]
-[remarkXpost, { cache: jsonFile('.cache/xposts.json'), images: imageFiles('public/xposts'), imageBase: '/xposts/', timeZone: 'Asia/Tokyo', localize: (path) => ({ locale: 'ja', labels: { likes: 'いいね {n}', replies: '返信 {n}', replyingTo: '{user} への返信' } }) }]
+[remarkGitHubCode, { cacheFile: '.embeds/github-code.json' }]
+[remarkLinkPreview, { cacheFile: '.embeds/link-previews.json', imageDir: 'public/link-previews', imageBase: '/link-previews/', retryAfterDays: 30 }]
+[remarkXpost, { cache: jsonFile('.embeds/xposts.json'), images: imageFiles('public/xposts'), imageBase: '/xposts/', timeZone: 'Asia/Tokyo', localize: (path) => ({ locale: 'ja', labels: { likes: 'いいね {n}', replies: '返信 {n}', replyingTo: '{user} への返信' } }) }]
 [remarkRevision, { labels: { addendum: 'Added {date}', latest: 'Latest', previous: 'Previous', tabs: 'Versions' } }]
 ```
 
