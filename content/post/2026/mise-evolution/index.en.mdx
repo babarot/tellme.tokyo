@@ -1,0 +1,183 @@
+---
+title: "mise is no longer just a version manager"
+description: "I used mise to pin tool versions and run tasks. Now it also sets up machines, manages dotfiles, runs Nix flakes and upgrades dependencies. I tried all of it, and asked myself whether to move off Nix."
+draft: false
+hidden: false
+langSwitch: true
+---
+
+The author of [mise](https://mise.jdx.dev/) posted their top five releases of the year on X.
+
+::xpost{id=2137272045087891853 user=jdxcode}
+
+The fifth, [arbitre](https://github.com/jdx/arbitre), is a separate tool, and the other four are all part of mise. The post says what each of them replaces. For mise alone, the list has Ansible, Homebrew, chezmoi, stow, Nix, Renovate and Dependabot.
+
+I use mise in a lot of my repositories, but only ever for two things: keeping the Node.js or Go version the same across a project, and running tasks. The dev server for this blog starts with `mise run dev`. I hadn't realized that mise now handles machine setup, dotfiles, Nix and dependency upgrades too.
+
+## It started as a faster asdf
+
+mise came out in January 2023 under the name rtx. The [first post about it](https://news.ycombinator.com/item?id=34583080) was titled "Asdf Clone Written in Rust". asdf was slow, so the author had rewritten it in Rust. Environment variables in the style of direnv came next, then a task runner that December. In January 2024 it was renamed mise, because rtx was too easy to confuse with NVIDIA's RTX.
+
+That's about as far as my own knowledge of mise went.
+
+The official docs had a [roadmap](https://github.com/jdx/mise/blob/3d0e211fca0a604b98acccb4c5d6cff1cff4c46c/docs/roadmap.md) until last year, and it's interesting to read now. A section called Anti-goals listed three things mise wouldn't do:
+
+- Manage system dependencies, the way Nix does
+- Be a better Ansible or Terraform
+- Remote caching for tasks
+
+The page was removed this January for being out of date, and within the year all three had made it into mise in some form. That's impressive, in a lot of ways.
+
+I wanted to know if it could really do all that, so I tried everything. To keep my own environment safe, I used throwaway Debian containers and a Mac with a separate `HOME`. The version was v2026.12.20.
+
+## `mise bootstrap`: set up a machine
+
+With `mise bootstrap`, you describe the setup of a new machine in `mise.toml`. One command then installs the packages, system files, shell settings, dotfiles and dev tools in order.
+
+:::kv
+Added in | v2026.6.6 (June 13)
+Status | stable
+Replaces | Ansible, Homebrew, setup scripts
+:::
+
+```toml:mise.toml
+[bootstrap.packages]
+"apt:tree" = "latest"
+
+[bootstrap.files."/etc/motd"]
+content = "managed by mise\n"
+
+[bootstrap.mise_shell_activate]
+bash = true
+
+[dotfiles]
+"~/.gitconfig" = "git/config"
+
+[tools]
+jq = "latest"
+```
+
+Add `--dry-run` to see what would happen first.
+
+```console
+$ mise bootstrap --dry-run
+mise bootstrap: system packages
+mise bootstrap: system files
+mise bootstrap: dotfiles
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -- tree
+would write file /etc/motd (with sudo)
+ln -sf ~/dots/git/config ~/.gitconfig
+...
+```
+
+It prints the exact commands it's going to run, which makes it easy to follow. Run it again after applying and it leaves alone whatever already matches. When I edited `/etc/motd` on purpose, `mise bootstrap status --missing` noticed the difference, and `--only files` fixed just that. It feels a lot like Terraform.
+
+On a Mac, you write `brew:` or `brew-cask:` instead of `apt:`. mise fetches Homebrew's binaries and installs them itself instead of calling the `brew` command, so it should work without Homebrew installed. (I only read this in the docs and haven't applied it to my Mac.)
+
+What bothered me was removing things. I deleted the lines for tree and `.gitconfig` from `mise.toml`, and both tree and the link stayed. There are separate commands for removal, but deleting a line doesn't remove what it installed.
+
+## `mise dot`: manage dotfiles
+
+`mise dot` can work like stow or chezmoi, symlinking or copying files from a repository into place.
+
+:::kv
+Added in | v2026.6.6 (June 13); named `mise dot` since v2026.9.8 (September 14)
+Status | stable
+Replaces | chezmoi, stow
+:::
+
+There's another way to use it, called track. The files stay where they are, and mise keeps a history of their changes.
+
+```console
+$ mise dot track ~/.zshrc
+$ echo "alias ll='ls -lah'" >> ~/.zshrc
+$ mise dot save --description 'add ll'
+mise history: saved checkpoint 2: add ll
+
+$ mise dot rollback ~/.zshrc     # ll is gone
+$ mise dot undo                  # on second thought, bring it back
+```
+
+The state before a rollback is kept too, so you can recover from going back too far. Connect a Git repository, and `mise bootstrap --adopt` brings everything to another machine. I made two `HOME`s to stand in for two Macs, and the second got the same `.zshrc`.
+
+You don't have to `save` by hand, either. Leave it running in the background and it's supposed to save on every edit and sync to your other Macs. The author compares it to [autosave in a game](https://jdx.dev/posts/2026-09-07-dotfiles-that-save-themselves/). You can skip the whole dotfiles routine of putting a file in a repository, linking it and committing it, so this looks like a really good option for anyone starting their dotfiles now.
+
+It does keep every state in between, though, so if you accidentally type a token into a file, that ends up in the history too. If you sync automatically, the author recommends a private repository. That makes it a bit awkward for people like me, whose dotfiles are public.
+
+## `mise x --flake`: run flakes without Nix
+
+This is the one that surprised me most. `mise x --flake` gives you the dev shell of a `flake.nix` on a machine that doesn't have Nix.
+
+:::kv
+Added in | v2026.12.15 (December 21)
+Status | experimental
+Replaces | Nix
+:::
+
+Behind it is [jdix](https://github.com/jdx/jdix), a reimplementation of Nix in Rust. It does everything itself, from evaluating the Nix language to building, and needs neither `/nix` nor a daemon. I tried a flake with hello and jq on Debian without Nix.
+
+```console
+$ export MISE_EXPERIMENTAL=1
+$ mise nix lock
+$ mise x --flake -- hello
+Hello, world!
+$ mise x --flake -- sh -c 'command -v jq'
+/home/me/.mpkg/runtime/l/00/VQTXY3UJYGLBKQB-jq-1.8.2-bin/bin/jq
+```
+
+It worked. The first run took 10 seconds and the next one took 1. jq is under the home directory, not in `/nix/store`.
+
+Put `[flake]` in `mise.toml` and you enter the dev shell just by `cd`ing into the directory, and mise tasks can use the flake's tools too. I'd normally use direnv and nix-direnv for that, but here mise is enough. To borrow a single tool from nixpkgs without writing a flake, it's even shorter:
+
+```console
+$ mise x nix:jq -- jq --version
+jq-1.8.2
+```
+
+On my Mac, though, `nix:jq` worked but the dev shell stopped with the error `cannot authenticate macOS provenance for reuse`.
+
+Also, `nix develop` and `nix run` are about as far as it goes. Switching system configurations is [out of scope](https://jdix.jdx.dev/why-jdix), so it can't stand in for nix-darwin and home-manager, which I use for my dotfiles.
+
+## `mise deps upgrade`: upgrade dependencies
+
+`mise deps upgrade` upgrades dependencies across npm, Cargo, Go, GitHub Actions, Docker and more in one go. If you want pull requests, as with Renovate or Dependabot, use `mise upgrade --pr`.
+
+:::kv
+Added in | v2026.12.11 (December 17)
+Status | experimental
+Replaces | Renovate, Dependabot
+:::
+
+I cloned this blog's repository somewhere else and ran it just to see the diff.
+
+```console
+$ mise upgrade --pr --dry-run
+mise/upgrade-tools (group tools, in .)
+  tool node
+mise/upgrade-npm (group npm, in .)
+  npm wrangler ^4.151.0 -> ^4.176.0
+  npm astro ^7.4.14 -> ^7.5.2
+  ...
+mise/upgrade-npm--npm/typescript (group npm, in .)
+  npm typescript ^6.0.3 -> ^7.1.2 (breaking)
+```
+
+With nothing configured, it puts breaking upgrades in a pull request of their own. It also waits seven days after a release before upgrading, again by default. Unlike Renovate, it isn't a service. You run it on a schedule in your own GitHub Actions, and mise generates that workflow for you. Being able to see what a pull request will contain before it exists is handy.
+
+On the other hand, when I ran `mise deps upgrade npm --bump --package sharp` to upgrade only sharp, `package.json` changed by one line, but in `pnpm-lock.yaml` even astro and vite had moved to newer versions. If you want to upgrade one thing at a time, check the lockfile diff too.
+
+## Am I moving off Nix?
+
+No. My dotfiles are staying on Nix.
+
+What has always bothered me about dotfiles is the dependencies between tools. I don't mean library dependencies. I mean needing tool B because of how I've set up tool A. gh-dash, which lists GitHub pull requests, calls delta to show diffs and lazygit for Git operations, for example. If I only keep track of that in my head, delta and lazygit stay installed after I stop using gh-dash. And if I remove delta first, gh-dash breaks.
+
+Since moving to Nix, I declare all three in one file. When I add the file, all three get installed, and when I delete it, they all go away. I went into the details in [an October post](/post/2026/10/17/nix-dotfiles-dependencies/) (in Japanese). Removal works too because Nix rebuilds the environment from what I declared instead of modifying the existing one.
+
+mise adds things to the environment you already have. As I saw with `mise bootstrap`, taking a line out of `mise.toml` leaves the thing installed. They're both called "declarative", but with Nix I'm describing the entire environment. With mise it feels more like asking for something to be there. On the plus side, mise only takes a few lines of TOML to get started, and you can use just part of it. I think Nix makes sense if you want your whole environment to match what you declared, and mise if you just want to add to the one you have.
+
+If I weren't already using Nix and had a new Mac to set up, I might have gone with `mise bootstrap`.
+
+Still, I never expected a tool I thought of as a version manager to take on this much in a year. It has had 234 [releases](https://github.com/jdx/mise/releases) this year alone, about two every three days, so what I've written here will probably be out of date soon too.
+
+https://github.com/jdx/mise
