@@ -40,6 +40,12 @@ mise は、2023年1月に rtx という名前で公開された。[最初の投�
 
 `mise bootstrap` は、新しいマシンのセットアップを `mise.toml` に書いておくもの。パッケージ、システムのファイル、シェルの設定、dotfiles、開発ツールを、1つのコマンドで順番に入れてくれる。
 
+:::kv
+入ったバージョン | v2026.6.6（6月13日）
+状態 | stable
+置き換えるもの | Ansible、Homebrew、セットアップスクリプト
+:::
+
 ```toml:mise.toml
 [bootstrap.packages]
 "apt:tree" = "latest"
@@ -80,6 +86,12 @@ Mac なら `apt:` の代わりに `brew:` や `brew-cask:` と書く。`brew` �
 
 `mise dot` は、まずリポジトリに置いたファイルを symlink やコピーで配る、stow や chezmoi のような使い方ができる。
 
+:::kv
+入ったバージョン | v2026.6.6（6月13日）。`mise dot` という名前になったのは v2026.9.8（9月14日）
+状態 | stable
+置き換えるもの | chezmoi、stow
+:::
+
 それとは別に、track という使い方がある。ファイルは元の場所に置いたまま、mise がその変更を履歴として残していく。
 
 ```console
@@ -102,6 +114,12 @@ $ mise dot undo                  # やっぱり戻す
 
 いちばん驚いたのがこれ。`mise x --flake` は、Nix を入れていないマシンで `flake.nix` の開発シェルを使えるようにする。
 
+:::kv
+入ったバージョン | v2026.12.15（12月21日）
+状態 | experimental
+置き換えるもの | Nix
+:::
+
 中で動いているのは [jdix](https://github.com/jdx/jdix) という、Nix を Rust で実装し直したもの。Nix 言語の評価からビルドまで自前でやっていて、`/nix` もデーモンもいらない。Nix の入っていない Debian で、hello と jq を入れた flake を試してみた。
 
 ```console
@@ -122,13 +140,21 @@ $ mise x nix:jq -- jq --version
 jq-1.8.2
 ```
 
-入ったのは今月21日で、まだ experimental。自分の Mac では `nix:jq` は動いたが、開発シェルのほうは `cannot authenticate macOS provenance for reuse` というエラーで止まってしまった。
+ただ、自分の Mac では `nix:jq` は動いたが、開発シェルのほうは `cannot authenticate macOS provenance for reuse` というエラーで止まってしまった。
 
 それと、置き換えられるのは `nix develop` や `nix run` のあたりまで。システムの構成を切り替えるのは[スコープ外](https://jdix.jdx.dev/why-jdix)と書いてあるので、自分が dotfiles で使っている nix-darwin や home-manager の代わりにはならない。
 
 ## `mise deps upgrade`: 依存を更新する
 
-`mise deps upgrade` は、npm や Cargo、Go、GitHub Actions、Docker などの依存をまとめて上げるコマンド。Renovate や Dependabot のように PR を作りたいときは、`mise upgrade --pr` を使う。このブログのリポジトリを別の場所に clone して、差分だけ出してみた。
+`mise deps upgrade` は、npm や Cargo、Go、GitHub Actions、Docker などの依存をまとめて上げるコマンド。Renovate や Dependabot のように PR を作りたいときは、`mise upgrade --pr` を使う。
+
+:::kv
+入ったバージョン | v2026.12.11（12月17日）
+状態 | experimental
+置き換えるもの | Renovate、Dependabot
+:::
+
+このブログのリポジトリを別の場所に clone して、差分だけ出してみた。
 
 ```console
 $ mise upgrade --pr --dry-run
