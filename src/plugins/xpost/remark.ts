@@ -9,7 +9,9 @@
 // cards joined by a line, always side, so a layout fails the build), `thread`
 // (one card, as X draws a thread; stack, the default, or quote), `snippet`
 // (the reply's card with the other cut to two lines above it) or `false` (the
-// reply alone). On a post that is not a reply, `parent=` does nothing. A post
+// reply alone). On a post that is not a reply, `parent=` does nothing. When only
+// X's oEmbed answers (fetch.ts), the card has the text, name and date alone, and
+// a reply is drawn as if it were not one. A post
 // that cannot be read stays a quote linking to it. A missing id or user, or an unknown layout,
 // fails the build, naming the line. Needs remark-directive before it.
 import { memoryStore, type JsonStore } from '../shared/store';
@@ -29,7 +31,8 @@ export type XpostOptions = {
   imageBase?: string;
   /** days before a failed fetch is tried again. Default 30 */
   retryAfterDays?: number;
-  /** how to read a post. Default: X's embed endpoint */
+  /** how to read a post. Default: X's embed endpoint,
+   *  then its oEmbed API */
   fetchTweet?: (id: string) => Promise<Tweet | null>;
   /** the time zone the dates are in. Default "UTC" */
   timeZone?: string;

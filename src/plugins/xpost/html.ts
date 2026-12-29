@@ -89,10 +89,10 @@ const body = (card: Card) =>
 
 function meta(card: Card, o: HtmlOptions) {
   const date = new Intl.DateTimeFormat(o.locale, { dateStyle: 'long', timeZone: o.timeZone }).format(new Date(card.date));
-  const count = (label: string, n: number) => el('span', {}, [text(label.replace('{n}', n.toLocaleString(o.locale)))]);
+  const count = (label: string, n?: number) => (n === undefined ? [] : [el('span', {}, [text(label.replace('{n}', n.toLocaleString(o.locale)))])]);
   return el('div', { className: ['xpost-card-meta'] }, [
     el('a', { href: postUrl(card.user, card.id), target: '_blank', rel: 'noopener noreferrer' }, [el('time', { dateTime: card.date }, [text(date)])]),
-    ...(o.stats ? [count(o.labels.likes, card.likes), count(o.labels.replies, card.replies)] : []),
+    ...(o.stats ? [...count(o.labels.likes, card.likes), ...count(o.labels.replies, card.replies)] : []),
   ]);
 }
 
